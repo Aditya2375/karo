@@ -5,6 +5,8 @@ before anything irreversible until you say haan.
 
 Built for the Scaler x Wispr Flow "India Runs on Voice" finale, 13 December 2026.
 
+**Site:** https://aditya2375.github.io/karo/ (a recorded run, because the agent drives your own Chrome and cannot run on a server).
+
 ```
 npm install
 npm start          # opens http://localhost:5173 and a real Chrome window

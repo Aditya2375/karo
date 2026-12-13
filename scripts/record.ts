@@ -93,18 +93,32 @@ const autoYes = (g: ConfirmGate) => (e: Event) => {
   if (e.type === "confirm_request") setTimeout(() => g.click("yes"), 900);
 };
 
+const hold = (ms: number) => page.waitForTimeout(ms);
+
+await caption("Karo · bolo, ho jayega. You say the task in Hinglish. A real Chrome window does it.");
+await page.goto("data:text/html,<body style='margin:0;background:%230a0b0d'></body>");
+await hold(2600);
+
+await caption("Task 1 · \"12951 train kahan hai\" — a real site, live data, no login, no account");
+await hold(2200);
 console.log("== train");
 await runTrain(page, "12951", autoYes(gate));
-await caption("Karo · real site, live data, no login, no account");
-await page.waitForTimeout(1800);
+await caption("Karo reads it back in Hinglish. Nothing was typed by a human.");
+await hold(3000);
 
+await caption("Task 2 · \"bijli ka bill bhar do, 840 rupaye\" — the money path, and the gate");
+await hold(2200);
 console.log("== bill");
 await runBill(page, `http://localhost:${PORT}`, profile.electricity, gate, autoYes(gate), 840);
-await page.waitForTimeout(1800);
+await caption("The gate is not a dialog. A yes mints a single-use token, and the biller refuses a payment without one.");
+await hold(3400);
 
+await caption("Task 3 · \"PNR check kar do\" — the number is read back digit by digit before the site is touched");
+await hold(2200);
 console.log("== pnr");
 await runPnr(page, "4658384611", autoYes(gate));
-await page.waitForTimeout(1500);
+await caption("Karo · reads real sites, never books, never pays a real biller. github.com/Aditya2375/karo");
+await hold(3400);
 
 await context.close();
 await browser.close();
