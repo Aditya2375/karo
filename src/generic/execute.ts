@@ -24,7 +24,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Poll a post-condition until it holds or the deadline passes. */
 async function waitFor(page: Page, step: Step, answer: string | undefined, ms: number): Promise<Verdict> {
   const deadline = Date.now() + ms;
-  let last: Verdict = { ok: false, evidence: "check nahi chala" };
+  let last: Verdict = { ok: false, evidence: "the check did not run" };
   do {
     last = await check(page, step.expect, answer);
     if (last.ok) return last;
@@ -62,7 +62,7 @@ async function attempt(
 ): Promise<{ verdict: Verdict; refused?: string }> {
   switch (step.kind) {
     case "open": {
-      if (!step.url) return { verdict: { ok: false, evidence: "URL nahi diya" } };
+      if (!step.url) return { verdict: { ok: false, evidence: "no URL was given" } };
       const res = await page.goto(step.url, { waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => null);
       await page.waitForLoadState("load", { timeout: 8000 }).catch(() => {});
       await sleep(SETTLE_MS);
@@ -82,9 +82,9 @@ async function attempt(
     case "follow":
     case "expand": {
       const handle = await resolve(step, page);
-      if (!handle) return { verdict: { ok: false, evidence: `"${step.target}" page par nahi mila` } };
+      if (!handle) return { verdict: { ok: false, evidence: `"${step.target}" was not found on the page` } };
       const facts = await factsOf(handle).catch(() => null);
-      if (!facts) return { verdict: { ok: false, evidence: "element padha nahi ja saka" } };
+      if (!facts) return { verdict: { ok: false, evidence: "the element could not be read" } };
       const refusal = clickAllowed(facts, step.kind === "follow" ? "follow" : "expand");
       if (refusal) return { verdict: { ok: false, evidence: refusal.reason }, refused: refusal.reason };
 
@@ -126,11 +126,11 @@ async function attempt(
       // Content that arrives after the first paint is the normal case on the
       // sites this has to work on: a running status, a price, a search result.
       // So the read is polled for a few seconds instead of taken once.
-      let last: Verdict = { ok: false, evidence: "page par padhne layak text nahi mila" };
+      let last: Verdict = { ok: false, evidence: "no readable text on the page" };
       for (let poll = 0; poll < 4; poll += 1) {
         const got = await extractAnswer(page, step.want ?? step.label, step.selector);
         if (!got.text) {
-          last = { ok: false, evidence: "page par padhne layak text nahi mila" };
+          last = { ok: false, evidence: "no readable text on the page" };
         } else {
           const verdict = await check(page, { kind: "answerGrounded", value: got.evidence ?? got.text });
           if (!verdict.ok) {
@@ -143,7 +143,7 @@ async function attempt(
             } else {
               answer.value = got.text;
               answer.from = got.from;
-              return { verdict: { ok: true, evidence: `${got.from} · ${got.text.length} chars, page par maujood` } };
+              return { verdict: { ok: true, evidence: `${got.from} · ${got.text.length} chars, on the page` } };
             }
           }
         }
@@ -152,7 +152,7 @@ async function attempt(
       return { verdict: last };
     }
     default: {
-      return { verdict: { ok: false, evidence: "action allowed nahi hai" } };
+      return { verdict: { ok: false, evidence: "that action is not allowed" } };
     }
   }
 }
@@ -174,7 +174,7 @@ export async function runSteps(page: Page, plan: GenericPlan, emit: Emit, budget
   let attempted = 0;
 
   for (const step of plan.steps) {
-    let last: Verdict = { ok: false, evidence: "nahi chala" };
+    let last: Verdict = { ok: false, evidence: "it did not run" };
     let refused: string | undefined;
     let done = false;
     for (let i = 0; i < ATTEMPTS && !done; i += 1) {

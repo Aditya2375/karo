@@ -88,13 +88,65 @@ const IRREVERSIBLE_ASK = /\b(pay|order|book|buy|purchase|transfer|send|delete|po
 /**
  * Turns a spoken destination into an absolute URL. It never resolves relative
  * to the page the person is on: "wikipedia" must not become google.com/wikipedia.
+ *
+ * The rule: a name that is a real site is opened as written; a brand people say
+ * out loud is mapped to the site it actually lives on; anything else becomes a
+ * search for those words, which is always a page that answers, instead of a
+ * guessed host that is somebody else's parked domain.
  */
+const KNOWN_SITES: Record<string, string> = {
+  google: "https://www.google.com",
+  gmail: "https://mail.google.com",
+  "google maps": "https://maps.google.com",
+  "google docs": "https://docs.google.com",
+  youtube: "https://www.youtube.com",
+  wikipedia: "https://www.wikipedia.org",
+  amazon: "https://www.amazon.in",
+  flipkart: "https://www.flipkart.com",
+  swiggy: "https://www.swiggy.com",
+  zomato: "https://www.zomato.com",
+  irctc: "https://www.irctc.co.in",
+  confirmtkt: "https://www.confirmtkt.com",
+  "confirm tkt": "https://www.confirmtkt.com",
+  netflix: "https://www.netflix.com",
+  linkedin: "https://www.linkedin.com",
+  reddit: "https://www.reddit.com",
+  twitter: "https://x.com",
+  x: "https://x.com",
+  instagram: "https://www.instagram.com",
+  facebook: "https://www.facebook.com",
+  whatsapp: "https://web.whatsapp.com",
+  chatgpt: "https://chatgpt.com",
+  github: "https://github.com",
+  stackoverflow: "https://stackoverflow.com",
+  "stack overflow": "https://stackoverflow.com",
+  "hacker news": "https://news.ycombinator.com",
+  hackernews: "https://news.ycombinator.com",
+  "1mg": "https://www.1mg.com",
+  paytm: "https://paytm.com",
+  phonepe: "https://www.phonepe.com",
+  myntra: "https://www.myntra.com",
+  ajio: "https://www.ajio.com",
+  nse: "https://www.nseindia.com",
+  bse: "https://www.bseindia.com",
+  "gmail inbox": "https://mail.google.com",
+  "google drive": "https://drive.google.com",
+  "google calendar": "https://calendar.google.com",
+};
+
 export function resolveTargetUrl(target: string): string {
   const name = target.trim().replace(/[?.!,]+$/, "");
   if (/^https?:\/\//i.test(name)) return name;
-  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(name)) return `https://${name}`;
-  const slug = name.toLowerCase().replace(/\s+/g, "");
-  return `https://${slug}.org`;
+  // A domain, with or without a path: open it exactly as written.
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(name)) return `https://${name}`;
+  const key = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const known = KNOWN_SITES[key] ?? KNOWN_SITES[key.replace(/ /g, "")];
+  if (known) return known;
+  const search = `https://duckduckgo.com/?q=${encodeURIComponent(name)}`;
+  // One word nobody mapped: try the .com, and the search fallback catches a miss.
+  if (/^[a-z0-9]+$/.test(key)) return `https://${key}.com`;
+  // A phrase ("the confirmtkt website"): searching for it always lands somewhere.
+  return search;
 }
 
 /** "Open X" without a model call: one navigation, one check, no guessing. */

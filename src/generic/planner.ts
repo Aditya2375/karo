@@ -35,7 +35,7 @@ Rules:
 - Three to five steps. Start with "open" unless the page is already the right one.
 - Never invent a URL. Use the one given, or one you can see in the page's links.
 - The last step is the "read" that produces the answer.
-- "label" is short Hinglish, like the rest of the app ("Page khol raha hoon", "Jawab padh raha hoon").
+- "label" is one short plain English line, like the rest of the app ("Opening Wikipedia", "Reading the answer").
 - If the answer is not plausibly on this page, still plan, and let the verification fail honestly.`;
 
 const KINDS = new Set<ActionKind>(["open", "follow", "read", "scroll", "expand", "wait"]);
@@ -82,7 +82,7 @@ export function planFromRules(instruction: string, url: string | null, skipOpen 
   if (url && !skipOpen) {
     steps.push({
       kind: "open",
-      label: `${site} khol raha hoon`,
+      label: `Opening ${site}`,
       url,
       expect: { kind: "urlMatches", value: host(url).replace(/\./g, "\\.") },
       why: "the page the instruction named",
@@ -90,7 +90,7 @@ export function planFromRules(instruction: string, url: string | null, skipOpen 
   }
   steps.push({
     kind: "wait",
-    label: "Page load hone ka intezaar",
+    label: "Waiting for the page to load",
     expect: { kind: "textLongerThan", value: "", min: 200 },
     why: "content has to exist before it can be read",
   });
@@ -104,7 +104,7 @@ export function planFromRules(instruction: string, url: string | null, skipOpen 
     if (target) {
       steps.push({
         kind: "follow",
-        label: `"${target}" khol raha hoon`,
+        label: `Opening "${target}"`,
         target,
         expect: { kind: "urlChanged", value: "" },
         why: "the instruction named a link to open",
@@ -113,7 +113,7 @@ export function planFromRules(instruction: string, url: string | null, skipOpen 
   }
   steps.push({
     kind: "read",
-    label: "Jawab padh raha hoon",
+    label: "Reading the answer",
     want: instruction,
     expect: { kind: "answerGrounded", value: instruction },
     why: "the answer must be text that is actually on the page",
@@ -191,7 +191,7 @@ async function planWithModel(page: Page, instruction: string, url: string | null
         site,
         steps: [],
         refusal: {
-          reason: String(r.reason ?? "Yeh kaam allowed nahi hai.").slice(0, 200),
+          reason: String(r.reason ?? "That action is not allowed.").slice(0, 200),
           because: String(r.because ?? instruction).slice(0, 200),
         },
         source: "model",

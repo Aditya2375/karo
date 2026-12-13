@@ -35,12 +35,12 @@ export async function check(page: Page, expect: Expect, answer?: string): Promis
     case "textPresent": {
       const text = await pageText(page);
       const ok = text.toLowerCase().includes(flat(expect.value).toLowerCase());
-      return { ok, evidence: ok ? `page par mila: "${expect.value.slice(0, 80)}"` : `page par nahi mila: "${expect.value.slice(0, 80)}"` };
+      return { ok, evidence: ok ? `found on the page: "${expect.value.slice(0, 80)}"` : `not on the page: "${expect.value.slice(0, 80)}"` };
     }
     case "countAtLeast": {
       const count = await page.locator(expect.value).count().catch(() => 0);
       const min = expect.min ?? 1;
-      return { ok: count >= min, evidence: `${count} element, chahiye ${min}` };
+      return { ok: count >= min, evidence: `${count} elements, ${min} needed` };
     }
     case "rolePresent": {
       const aria = await page
@@ -48,7 +48,7 @@ export async function check(page: Page, expect: Expect, answer?: string): Promis
         .ariaSnapshot({ timeout: 6000 })
         .catch(() => "");
       const ok = MATCH(expect.value, aria);
-      return { ok, evidence: ok ? `accessibility tree mein mila: ${expect.value}` : `accessibility tree mein nahi mila: ${expect.value}` };
+      return { ok, evidence: ok ? `found in the accessibility tree: ${expect.value}` : `not in the accessibility tree: ${expect.value}` };
     }
     case "answerGrounded": {
       // The answer is only an answer if the page says it. This is the check that
@@ -56,7 +56,7 @@ export async function check(page: Page, expect: Expect, answer?: string): Promis
       const text = await pageText(page);
       const needle = flat(answer ?? expect.value);
       const ok = needle.length > 0 && text.toLowerCase().includes(needle.toLowerCase());
-      return { ok, evidence: ok ? `jawab page par hai (${needle.length} chars)` : `jawab page par nahi mila` };
+      return { ok, evidence: ok ? `the answer is on the page (${needle.length} chars)` : `the answer is not on the page` };
     }
     case "textLongerThan": {
       // "The page has rendered something" without naming a tag. A news list has
@@ -64,7 +64,7 @@ export async function check(page: Page, expect: Expect, answer?: string): Promis
       // a page that is plainly ready.
       const text = await pageText(page);
       const min = expect.min ?? 200;
-      return { ok: text.length >= min, evidence: `page par ${text.length} chars, chahiye ${min}` };
+      return { ok: text.length >= min, evidence: `${text.length} chars on the page, ${min} needed` };
     }
     default: {
       return { ok: false, evidence: "unknown check" };

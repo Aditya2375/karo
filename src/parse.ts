@@ -88,6 +88,23 @@ export function planFromRules(raw: string): Plan {
   const text = stripPoliteness(normalize(raw));
   const numbers = digitsOf(text);
 
+  // "open X", "go to X", "X khol do", "take me to X": a destination, not a search.
+  const openMatch =
+    text.match(/^(?:open|goto|go to|launch|visit|navigate to|take me to|bring up)\s+(.+)$/i) ??
+    text.match(/^(.+?)\s+(?:khol do|kholo|khol de|kholo na|khol)$/i) ??
+    text.match(/^(.+?)\s+(?:khol|open)\s*(?:do|karo)?$/i);
+  const openTarget = openMatch ? cleanTarget(openMatch[1]) : "";
+
+  // A destination that is spelled as an address is unambiguous: "open
+  // confirmtkt.com/pnr-status" is a page to open, even though it says PNR.
+  if (openTarget && /[./]/.test(openTarget)) {
+    return { intent: "open", target: openTarget, say: `Opening ${openTarget}.`, source: "rules" };
+  }
+  // A bare address on its own: "amazon.com", "X.com".
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(text)) {
+    return { intent: "open", target: text, say: `Opening ${text}.`, source: "rules" };
+  }
+
   if (hasAny(text, PNR_WORDS) || (numbers[0]?.length === 10 && !hasAny(text, BILL_WORDS))) {
     const pnr = numbers.find((n) => n.length === 10) ?? numbers[0];
     if (pnr) {
@@ -125,17 +142,8 @@ export function planFromRules(raw: string): Plan {
     return { intent: "pnr", pnr: numbers[0], say: `Checking PNR ${numbers[0]}.`, source: "rules" };
   }
 
-  // "open X", "X khol do", "go to X": a destination, not a search.
-  const openMatch =
-    text.match(/^(?:open|goto|go to|launch|visit)\s+(.+)$/i) ??
-    text.match(/^(.+?)\s+(?:khol do|kholo|khol de|kholo na|khol)$/i) ??
-    text.match(/^(.+?)\s+(?:khol|open)\s*(?:do|karo)?$/i);
-  if (openMatch) {
-    const target = openMatch[1]
-      .replace(/\b(please|plz|karo|kar do|na)\b/gi, "")
-      .replace(/[?.!,]+$/, "")
-      .trim();
-    if (target) return { intent: "open", target, say: `Opening ${target}.`, source: "rules" };
+  if (openTarget) {
+    return { intent: "open", target: openTarget, say: `Opening ${openTarget}.`, source: "rules" };
   }
 
   return {
@@ -143,4 +151,24 @@ export function planFromRules(raw: string): Plan {
     say: "I can check a PNR, look up a train, or pay a bill.",
     source: "rules",
   };
+}
+
+/**
+ * What is left of a destination once the politeness and any trailing clause are
+ * gone: "wikipedia.org and search for mango" is a page, not a page name.
+ */
+function cleanTarget(raw: string): string {
+  const trimmed = raw.trim();
+  const isAddress = /[./]/.test(trimmed);
+  const stripped = isAddress
+    ? trimmed
+    : trimmed.replace(/\b(please|plz|karo|kar do|na)\b/gi, "");
+  const target = stripped
+    // "open X and do Y" / "X par Y karo": the destination is the first part.
+    .replace(/\s+(?:and|then|par|pe|mein|me)\s+.*$/i, "")
+    .replace(/[?.!,]+$/, "")
+    .trim();
+  // A pronoun is not a destination: "open it" must not become it.com.
+  if (/^(it|this|that|there|page|the page|that page|the site)$/i.test(target)) return "";
+  return target;
 }

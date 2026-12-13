@@ -102,6 +102,25 @@ export function attachSocket(server: Server, agent: Agent): WebSocketServer {
       }
       if ((msg.type === "task.submit" || msg.type === "say") && msg.text) {
         const target = (msg as { target?: { kind?: string; url?: string; tabId?: number } }).target;
+
+        // A sentence that arrives while the gate is open is an answer to the
+        // gate, not a new task. This is checked before the busy guard because
+        // the task that owns the gate is, by definition, still running.
+        if (agent.gate.waiting) {
+          if (await agent.answer(msg.text)) return;
+          emit({ type: "step", label: "Waiting for your answer", status: "start" });
+          emit({ type: "step", label: "Waiting for your answer", status: "warn", detail: "say yes or no" });
+          return;
+        }
+
+        // One task at a time. Refused here, before the remote page is swapped:
+        // swapping it would take the step channel away from the task that is
+        // already running and leave it waiting for answers that never arrive.
+        if (agent.working) {
+          emit({ type: "error", message: "One task is already running.", recovery: "Wait for it to finish, or press Escape first." });
+          return;
+        }
+
         if (target?.kind === "tab") {
           // The person's own Chrome, through the extension. The adapters do not
           // know the difference: they see the same nine calls.
@@ -120,11 +139,6 @@ export function attachSocket(server: Server, agent: Agent): WebSocketServer {
         if (url) {
           protocol.beginTask(msg.text);
           if (await maybeRunGeneric(await agent.page(), msg.text, emit, { url })) return;
-        }
-        if (agent.gate.waiting) {
-          if (await agent.answer(msg.text)) return;
-          emit({ type: "step", label: "Confirm chahiye", status: "warn", detail: "haan ya nahi bolen" });
-          return;
         }
         protocol.beginTask(msg.text);
         await agent.handle(msg.text, emit);

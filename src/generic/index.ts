@@ -36,21 +36,21 @@ export async function runGeneric(page: Page, instruction: string, emit: Emit, op
   // Phase zero: refuse before touching anything, when the words ask for a change.
   const refusalPlan = planFromRules(text, url, true);
   if (refusalPlan.refusal) {
-    emit({ type: "step", label: "Generic mode ne yeh kaam mana kar diya", status: "warn", detail: refusalPlan.refusal.reason, discovered: false } as StepEvent as Event);
+    emit({ type: "step", label: "Refused before touching the page", status: "warn", detail: refusalPlan.refusal.reason, discovered: false } as StepEvent as Event);
     emit({
       type: "error",
-      message: `Yeh main nahi karunga. ${refusalPlan.refusal.reason}`,
-      recovery: "Generic mode sirf padhta hai: page kholna, navigate karna, jawab dena. Kuch badalna ho to Karo ke teen tasks use karein.",
+      message: `I won't do that. ${refusalPlan.refusal.reason}`,
+      recovery: "Read-only mode opens pages, navigates and answers. Nothing that changes a page.",
     });
     return { ok: false, summary: `Refused: ${refusalPlan.refusal.reason}`, verified: 0, attempted: 0 };
   }
 
   if (!url) {
-    emit({ type: "step", label: "URL nahi mila", status: "fail", detail: "instruction mein address nahi tha", discovered: false } as StepEvent as Event);
+    emit({ type: "step", label: "No address in the instruction", status: "fail", detail: "no address was said", discovered: false } as StepEvent as Event);
     emit({
       type: "error",
-      message: "Kaun si site kholni hai, woh nahi mila.",
-      recovery: "URL box mein site ka address daalein, phir kaam bataen.",
+      message: "I did not catch which site to open.",
+      recovery: "Say the address, like \"open wikipedia.org\".",
     });
     return { ok: false, summary: "No URL in the instruction.", verified: 0, attempted: 0 };
   }
@@ -61,8 +61,8 @@ export async function runGeneric(page: Page, instruction: string, emit: Emit, op
   if (!opened.ok) {
     emit({
       type: "error",
-      message: `${site} khul hi nahi raha.`,
-      recovery: `Address check karein. ${opened.evidence}`,
+      message: `${site} did not load.`,
+      recovery: `Check the address. ${opened.evidence}`,
     });
     return { ok: false, summary: `Could not open ${url}: ${opened.evidence}`, verified: 0, attempted: opened.attempted, failedStep: openStep.label };
   }
@@ -70,15 +70,15 @@ export async function runGeneric(page: Page, instruction: string, emit: Emit, op
   // Phase two: plan against the page that is actually there.
   const plan = await planGeneric(page, text, { url, skipOpen: true });
   if (plan.refusal) {
-    emit({ type: "step", label: "Page dekh kar mana kar diya", status: "warn", detail: plan.refusal.reason, discovered: true } as StepEvent as Event);
-    emit({ type: "error", message: `Yeh main nahi karunga. ${plan.refusal.reason}`, recovery: "Generic mode sirf padhta hai." });
+    emit({ type: "step", label: "Refused after reading the page", status: "warn", detail: plan.refusal.reason, discovered: true } as StepEvent as Event);
+    emit({ type: "error", message: `I won't do that. ${plan.refusal.reason}`, recovery: "Read-only mode never fills a form or presses a button." });
     return { ok: false, summary: `Refused on the page: ${plan.refusal.reason}`, verified: 1, attempted: 1 };
   }
 
   const violation = planIsReadOnly(plan);
   if (violation) {
-    emit({ type: "step", label: "Plan allowed nahi tha", status: "fail", detail: violation.reason, discovered: true } as StepEvent as Event);
-    emit({ type: "error", message: violation.reason, recovery: "Generic mode sirf read-only kaam karta hai." });
+    emit({ type: "step", label: "That plan was not allowed", status: "fail", detail: violation.reason, discovered: true } as StepEvent as Event);
+    emit({ type: "error", message: violation.reason, recovery: "Read-only mode only opens pages and reads them." });
     return { ok: false, summary: violation.reason, verified: 1, attempted: 1 };
   }
 
@@ -99,11 +99,11 @@ export async function runGeneric(page: Page, instruction: string, emit: Emit, op
   ]);
 
   if (!run) {
-    emit({ type: "step", label: "Samay khatam", status: "fail", detail: `${Math.round(budgetMs / 1000)}s se zyada lag gaya`, discovered: false } as StepEvent as Event);
+    emit({ type: "step", label: "Out of time", status: "fail", detail: `took longer than ${Math.round(budgetMs / 1000)}s`, discovered: false } as StepEvent as Event);
     emit({
       type: "error",
-      message: `${site} par kaam ${Math.round(budgetMs / 1000)} second mein poora nahi hua, isliye main ruk gaya.`,
-      recovery: "Yeh page generic mode ke liye slow ya mushkil hai. Karo ke teen tasks wahan pakke hain.",
+      message: `That took longer than ${Math.round(budgetMs / 1000)} seconds on ${site}, so I stopped.`,
+      recovery: "This page is slow or hard for read-only mode. The three built-in tasks are the tested ones.",
     });
     return { ok: false, summary: `Timed out after ${budgetMs} ms`, verified: 1, attempted: 1 };
   }
@@ -114,8 +114,8 @@ export async function runGeneric(page: Page, instruction: string, emit: Emit, op
   if (run.refused) {
     emit({
       type: "error",
-      message: `Ruk gaya: ${run.refused}`,
-      recovery: "Generic mode form, button ya kisi bhi badlav wale control ko nahi dabata.",
+      message: `Stopped: ${run.refused}`,
+      recovery: "Read-only mode never fills a form or presses a button that changes something.",
     });
     return { ok: false, summary: `Refused at ${run.failedStep}: ${run.refused}`, verified, attempted, failedStep: run.failedStep };
   }
@@ -123,8 +123,8 @@ export async function runGeneric(page: Page, instruction: string, emit: Emit, op
   if (!run.ok) {
     emit({
       type: "error",
-      message: `${site} par jawab verify nahi hua.`,
-      recovery: `Step "${run.failedStep}" page par confirm nahi hua, isliye maine kuch bataya nahi. Generic mode wahi bolta hai jo page par likha ho.`,
+      message: `I could not verify the answer on ${site}.`,
+      recovery: `Step "${run.failedStep}" was not confirmed by the page, so I am not reporting it. Read-only mode only says what the page actually shows.`,
     });
     return { ok: false, summary: `Failed at ${run.failedStep}: ${run.evidence}`, verified, attempted, failedStep: run.failedStep };
   }

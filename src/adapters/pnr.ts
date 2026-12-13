@@ -12,11 +12,18 @@ const NAV_JUNK = [
 export const INPUT_LADDER = ["#pnr-input-desktop", "#pnr-input-mobile", 'input[placeholder*="PNR" i]', 'input[name*="pnr" i]'];
 export const BUTTON_LADDER = ["#pnr-btn-desktop", "#pnr-btn-mobile", 'button:has-text("Check PNR Status")', 'button[type="submit"]'];
 
+/** A line that carries an actual status, not a page that merely mentions PNRs. */
+const STATUS_LINE = /\b(CNF|CONFIRMED|WL|W\/L|RAC|CAN|Flushed|Booking Status)\b|\b[BS]\d\/\d|\bChart (prepared|not prepared)\b/i;
+/** A line where the site refuses the number: still an answer, in the site's words. */
+const REFUSAL_LINE = /not valid|invalid|not found|no record|does not exist|wrong PNR/i;
+
 export function meaningfulLines(body: string): string[] {
   return body
     .split("\n")
     .map((l) => l.replace(/\s+/g, " ").trim())
     .filter((l) => l.length > 0)
+    // A line with no letter and no digit is a glyph or a chevron, not an answer.
+    .filter((l) => /[a-z0-9]/i.test(l))
     .filter((l) => !NAV_JUNK.some((junk) => l.startsWith(junk)));
 }
 
@@ -27,7 +34,7 @@ export function summarize(lines: string[]): string {
   const seat = dropped.find((l) => /\b(CNF|CONFIRM|WL|RAC|CAN)\b|B\d\/\d|S\d\/\d/i.test(l));
   const chart = dropped.find((l) => /chart prepared|chart not prepared/i.test(l));
   const platform = dropped.find((l) => /platform/i.test(l));
-  const fallback = dropped.find((l) => /not yet|flushed|invalid/i.test(l));
+  const fallback = dropped.find((l) => /not yet|flushed|invalid|not valid|not found|wrong/i.test(l));
   const bits = [train, seat, chart, platform, fallback].filter(Boolean) as string[];
   const picked = bits.length ? bits : dropped.slice(0, 2);
   const unique = [...new Set(picked.map((l) => l.slice(0, 140)))];
@@ -65,15 +72,34 @@ export async function runPnr(page: RemotePage, pnr: string, emit: Emit): Promise
   emit({ type: "step", label: "Checking the status", status: "start" });
   const button = await firstMatch(page, BUTTON_LADDER);
   if (button) await page.click(button).catch(() => {});
-  await page.waitForBodyText("PNR not yet|Flushed|Chart|CNF|WL|RAC|Booking Status|Passenger", 20_000);
+  // The site answers with a status, with a refusal, or not at all. A refusal
+  // ("PNR No. is not valid") counts as an answer: it is what the page said, and
+  // waiting the full 20s for a status that is never coming reads as a hang.
+  await page.waitForBodyText(
+    "PNR not yet|Flushed|CNF|WL|RAC|Booking Status|Passenger|not valid|Invalid|not found|no record|Something went wrong",
+    20_000,
+  );
   const body = await page.bodyText();
   const lines = meaningfulLines(body);
+  // Only a line that is shaped like a status counts. The page's own marketing
+  // copy talks about "chart preparation" and "PNR status" too, so a loose
+  // match would read the page's advertisement back as if it were the answer.
+  const statusLine =
+    lines.find((l) => STATUS_LINE.test(l)) ?? lines.find((l) => REFUSAL_LINE.test(l)) ?? "";
+  if (!statusLine) {
+    emit({ type: "step", label: "Checking the status", status: "fail", detail: "the page never showed a status" });
+    emit({
+      type: "error",
+      message: "The PNR page did not show a status.",
+      recovery: "The site may be slow, or the box may have moved. Ask again, or check it once by hand.",
+    });
+    return { ok: false, summary: "" };
+  }
   // What the page actually said, in a few words, so the row shows evidence
   // rather than repeating its own label.
-  const evidenceLine = lines.find((l) => /\b(CNF|WL|RAC|Flushed|not yet|Chart)\b/i.test(l)) ?? lines[0] ?? "";
-  emit({ type: "step", label: "Checking the status", status: "done", detail: evidenceLine.slice(0, 70) || "the page answered" });
+  emit({ type: "step", label: "Checking the status", status: "done", detail: statusLine.slice(0, 70) });
 
-  const summary = summarize(lines);
+  const summary = summarize(lines) || statusLine.slice(0, 140);
   if (!summary) {
     emit({
       type: "error",
