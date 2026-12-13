@@ -39,3 +39,35 @@ test("a token is single use", () => {
   assert.equal(gate.spendToken("made-up"), false);
   assert.equal(gate.spendToken(undefined), false);
 });
+
+test("every non-yes phrasing is refused, one case per input", async () => {
+  const cases: [string, string][] = [
+    ["haan", "yes"],
+    ["haan kar do", "yes"],
+    ["theek hai", "yes"],
+    ["yes please", "yes"],
+    ["bilkul sahi", "yes"],
+    ["nahi", "no"],
+    ["mat karo", "no"],
+    ["cancel karo", "no"],
+    ["ruk jao", "no"],
+    ["kitna hai", "unclear"],
+    ["ek minute", "unclear"],
+    ["", "unclear"],
+    ["hmm", "unclear"],
+  ];
+  for (const [input, expected] of cases) {
+    const gate = new ConfirmGate();
+    const pending = gate.ask("pay 840", 5_000);
+    const consumed = gate.answer(input);
+    if (expected === "unclear") {
+      assert.equal(consumed, false, `"${input}" must not resolve the gate`);
+      assert.equal(gate.waiting, true);
+      gate.click("no");
+      assert.equal(await pending, "no");
+    } else {
+      assert.equal(consumed, true, `"${input}" should resolve the gate`);
+      assert.equal(await pending, expected as "yes" | "no", `"${input}" resolved wrong`);
+    }
+  }
+});

@@ -9,9 +9,12 @@
   "scripts": {
     "start": "tsx src/server.ts",
     "build": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test tests/*.test.ts",
+    "test": "node --import tsx --test --test-timeout=60000 tests/*.test.ts",
     "smoke": "KARO_HEADLESS=1 tsx scripts/smoke.ts",
-    "test:live": "node --import tsx --test --test-timeout=120000 tests/pnr.live.test.ts"
+    "test:live": "node --import tsx --test --test-timeout=120000 tests/live/*.test.ts",
+    "measure": "tsx scripts/measure.ts",
+    "record": "tsx scripts/record.ts",
+    "fixtures": "tsx scripts/fixtures.ts"
   },
   "dependencies": {
     "express": "^4.21.2",

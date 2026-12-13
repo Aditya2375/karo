@@ -11,7 +11,7 @@ const PORT = 5201;
 const PNR = process.env.KARO_TEST_PNR ?? "4658384611";
 
 async function boot(): Promise<ChildProcess> {
-  const child = spawn("./node_modules/.bin/tsx", ["src/server.ts"], {
+  const child = spawn("../node_modules/.bin/tsx", ["src/server.ts"], {
     env: { ...process.env, PORT: String(PORT), KARO_HEADLESS: "1" },
     stdio: "ignore",
     detached: true,
