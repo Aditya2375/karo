@@ -8,11 +8,14 @@ import { runTrain } from "./adapters/train.js";
 import { runBill, type BillProfile } from "./adapters/bill.js";
 import type { Emit, Event, Plan } from "./types.js";
 import { extractPnr } from "./parse.js";
+import { maybeRunGeneric } from "./generic/index.js";
 
 export interface AgentConfig {
   baseUrl: string;
   headless: boolean;
   profile: BillProfile;
+  /** Optional page to drive instead of launching a browser (used by the recorder). */
+  page?: Page;
 }
 
 export class Agent {
@@ -26,6 +29,7 @@ export class Agent {
   }
 
   async page(): Promise<Page> {
+    if (this.config.page) return this.config.page;
     return this.box.page();
   }
 
@@ -55,6 +59,10 @@ export class Agent {
       emit({ type: "speak", text: plan.say });
 
       if (plan.intent === "unknown") {
+        // Experimental: any URL plus one instruction, read-only. It returns
+        // false when the instruction carries no address, so the three built-in
+        // tasks are untouched and it is never on the demo path.
+        if (await maybeRunGeneric(await this.page(), text, emit)) return;
         emit({
           type: "error",
           message: "Yeh kaam mujhe nahi aata.",

@@ -10,6 +10,7 @@ import { llmEnabled } from "./llm.js";
 import type { Profile } from "./config.js";
 import type { Event } from "./types.js";
 import { Protocol } from "./protocol.js";
+import { maybeRunGeneric } from "./generic/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -95,6 +96,12 @@ export function attachSocket(server: Server, agent: Agent): WebSocketServer {
       // The page contract: task.submit, gate.decision, cancel. The older
       // say / confirm / stop frames still work so scripts and tests keep running.
       if ((msg.type === "task.submit" || msg.type === "say") && msg.text) {
+        const target = (msg as { target?: { kind?: string; url?: string } }).target;
+        const url = target?.kind === "url" && target.url ? target.url : null;
+        if (url) {
+          protocol.beginTask(msg.text);
+          if (await maybeRunGeneric(await agent.page(), msg.text, emit, { url })) return;
+        }
         if (agent.gate.waiting) {
           if (await agent.answer(msg.text)) return;
           emit({ type: "step", label: "Confirm chahiye", status: "warn", detail: "haan ya nahi bolen" });

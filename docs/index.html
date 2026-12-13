@@ -2,136 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<title>Karo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Karo · bolo, ho jayega</title>
-<meta name="description" content="Karo is a voice-first browser agent for Hinglish tasks. You say the task, a real Chrome window does it, and it stops before anything irreversible." />
+<link rel="canonical" href="https://karo-voice.netlify.app/" />
+<meta http-equiv="refresh" content="0; url=https://karo-voice.netlify.app/" />
 <style>
-  :root { --ink:#0a0b0d; --panel:#101216; --line:#22262d; --text:#ecebe6; --muted:#8f939b; --accent:#4c6fff; --amber:#f2b544; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--ink); color:var(--text);
-    font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
-  header { padding:34px 0 0; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
-  .mark { width:30px; height:30px; border-radius:9px; background:var(--text); color:var(--ink);
-    display:grid; place-items:center; font-weight:700; }
-  h1 { font-size:22px; margin:0; letter-spacing:-.3px; }
-  .tag { color:var(--muted); font-size:14px; margin:0; }
-  .hero { padding:56px 0 8px; }
-  .hero p.lede { font-size:clamp(24px,4vw,38px); line-height:1.25; letter-spacing:-.6px; margin:0 0 18px; max-width:22ch; }
-  .hero p.sub { color:var(--muted); font-size:17px; max-width:60ch; margin:0; }
-  video { width:100%; border-radius:14px; border:1px solid var(--line); margin:34px 0 0; display:block; background:#000; }
-  .note { color:var(--muted); font-size:13px; margin:10px 0 0; }
-  section { padding:44px 0 0; }
-  h2 { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600; margin:0 0 18px; }
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
-  .card h3 { margin:0 0 8px; font-size:15px; }
-  .card p { margin:0; color:var(--muted); font-size:14px; }
-  .card .k { color:var(--amber); font-size:12px; letter-spacing:.08em; text-transform:uppercase; display:block; margin-bottom:10px; }
-  .split { display:grid; grid-template-columns:1fr 1fr; gap:34px; }
-  .split p { margin:0 0 12px; color:#cfd2d8; }
-  .split p.muted { color:var(--muted); }
-  ul { margin:0; padding-left:18px; color:#cfd2d8; }
-  li { margin-bottom:8px; }
-  code { font-family:ui-monospace,Menlo,monospace; font-size:13.5px; background:#15181e; border:1px solid var(--line);
-    padding:2px 6px; border-radius:5px; }
-  pre { background:#0d1015; border:1px solid var(--line); border-radius:10px; padding:16px 18px; overflow-x:auto; }
-  pre code { background:none; border:0; padding:0; }
-  footer { border-top:1px solid var(--line); margin-top:56px; padding:26px 0 44px; color:var(--muted); font-size:14px;
-    display:flex; gap:18px; flex-wrap:wrap; }
-  a { color:var(--text); text-decoration:none; border-bottom:1px solid #3a3f4a; }
-  a:hover { border-color:var(--accent); }
-  @media (max-width:820px) { .cards,.split { grid-template-columns:1fr; } .hero { padding-top:34px; } }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0a0b0d; color:#ecebe6;
+    font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,system-ui,sans-serif; }
+  main { text-align:center; padding:24px; }
+  a { color:#ecebe6; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <span class="mark">क</span>
-    <h1>Karo</h1>
-    <p class="tag">bolo, ho jayega</p>
-  </header>
-
-  <div class="hero">
-    <p class="lede">Say the task in Hinglish. A real Chrome window does it.</p>
-    <p class="sub">Karo opens a real site, fills it, reads the result back in Hinglish, and stops before anything irreversible until you say haan. Built for the people who cannot use a website at all.</p>
-    <video controls playsinline preload="metadata" poster="media/poster.jpg">
-      <source src="media/demo.mp4" type="video/mp4" />
-    </video>
-    <p class="note">A real run, recorded on the machine that built it: train status on a live site, a bill payment that stops at the gate, and a PNR check.</p>
-  </div>
-
-  <section>
-    <h2>Why it runs on your machine, not on a server</h2>
-    <div class="split">
-      <div>
-        <p>The agent drives a real Chrome window that you can see, on your own computer. That is the architecture, not a shortcut: the browser you already trust, with your network and your sessions, doing the work in front of you.</p>
-        <p class="muted">So there is no mic button on this page. A microphone here could not reach your browser, and a button that cannot work is worse than no button.</p>
-      </div>
-      <div>
-        <p>To run it:</p>
-        <pre><code>git clone https://github.com/Aditya2375/karo
-cd karo
-npm install
-npm start</code></pre>
-        <p class="muted">Chrome opens by itself. Nothing else to install, no key, no account.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>What it does today</h2>
-    <div class="cards">
-      <div class="card">
-        <span class="k">Real site</span>
-        <h3>PNR status</h3>
-        <p>Reads the number back digit by digit, takes a correction by voice, then fills the real enquiry page and reads the status out.</p>
-      </div>
-      <div class="card">
-        <span class="k">Real site</span>
-        <h3>Train running status</h3>
-        <p>Same engine, another adapter. Live data for any train number, no login, no account.</p>
-      </div>
-      <div class="card">
-        <span class="k">Local, gated</span>
-        <h3>Bill payment</h3>
-        <p>Fills the account and amount, reads the amount back, and stops. A yes mints a single-use token the biller requires.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>What it deliberately does not do</h2>
-    <div class="split">
-      <div>
-        <p>It does not book, and it never pays a real biller.</p>
-        <ul>
-          <li>IRCTC's terms prohibit automation, and a booking needs an OTP in real time.</li>
-          <li>The money path runs against a local page that ships with the repo, behind a gate.</li>
-          <li>Reading a public status page is a task a person could do. Paying someone's bill is not a place to be clever.</li>
-        </ul>
-      </div>
-      <div>
-        <p class="muted">The gate is the part worth watching. It is not a dialog box: only an explicit yes mints a token, the token is single use, and the bill service rejects any payment without one. Unclear speech keeps the gate waiting. Silence times out to no.</p>
-        <p class="muted">Every step is checked against the page: field values, the URL, the node that should exist, and the response. A step that cannot be verified is a failure, never a success.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Honest limits</h2>
-    <ul>
-      <li>Code-mixed Hinglish speech recognition runs at roughly 20 to 30 percent word error rate in a noisy room. Numbers are the highest-risk token, which is why the agent reads them back before acting.</li>
-      <li>The shipped speech engine is the browser's built in one. It is a placeholder for a codemix model, not a claim about accuracy.</li>
-      <li>Two sites are supported. This is a task library, not a general browser agent, and the difference is deliberate.</li>
-    </ul>
-  </section>
-
-  <footer>
-    <span>Karo, 13 December 2026</span>
-    <a href="https://github.com/Aditya2375/karo">github.com/Aditya2375/karo</a>
-    <span>MIT</span>
-  </footer>
-</div>
+<main>
+  <p>Karo is at <a href="https://karo-voice.netlify.app/">karo-voice.netlify.app</a>.</p>
+  <p style="color:#8f939b">Taking you there now.</p>
+</main>
 </body>
 </html>

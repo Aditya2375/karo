@@ -11,6 +11,13 @@ import type { Event } from "./types.js";
 
 export type Send = (frame: unknown) => void;
 
+/** The steps each built-in task runs, in order, matching what the adapters emit. */
+const STEP_LABELS: Record<string, string[]> = {
+  pnr: ["PNR padh raha hoon", "Indian Railways PNR page khol raha hoon", "PNR likh raha hoon", "Status check kar raha hoon", "Jawab mil gaya"],
+  train: ["Train ka live status", "Train ka live status", "Jawab mil gaya"],
+  bill: ["BESCOM ka bill page khol raha hoon", "Account daal raha hoon", "Bill mil gaya", "Amount daal raha hoon", "Confirm", "Payment"],
+};
+
 export class Protocol {
   private ids = new Map<string, string>();
   private counter = 0;
@@ -57,19 +64,20 @@ export class Protocol {
         return;
       case "step": {
         const id = this.idFor(event.label);
+        const discovered = (event as { discovered?: boolean }).discovered;
         if (event.status === "start") {
-          this.send({ type: "step.start", id, label: event.label, detail: event.detail });
+          this.send({ type: "step.start", id, label: event.label, detail: event.detail, ...(discovered ? { discovered: true } : {}) });
           return;
         }
         if (event.status === "done") {
-          this.send({ type: "step.verify", id, ok: true, evidence: event.detail ?? event.label });
+          this.send({ type: "step.verify", id, ok: true, evidence: event.detail ?? event.label, ...(discovered ? { discovered: true } : {}) });
           return;
         }
         if (event.status === "warn") {
           this.send({ type: "step.skip", id, reason: event.detail ?? event.label });
           return;
         }
-        this.send({ type: "step.verify", id, ok: false, evidence: event.detail ?? event.label });
+        this.send({ type: "step.verify", id, ok: false, evidence: event.detail ?? event.label, ...(discovered ? { discovered: true } : {}) });
         return;
       }
       case "speak":
@@ -86,8 +94,8 @@ export class Protocol {
             title: event.summary,
             amount: money ? { value: event.amount, currency: "INR" } : undefined,
             facts: [
-              { label: "What happens", value: event.summary },
               { label: "Where", value: event.account ? `Account ${event.account}` : "This browser window" },
+              { label: "Amount", value: money ? `₹${event.amount}` : "no money" },
               { label: "After this", value: money ? "Money leaves. It cannot be undone." : "The agent continues with your answer." },
             ],
             confirmLabel: money ? "Haan, pay karo" : "Haan, sahi hai",
@@ -109,8 +117,11 @@ export class Protocol {
           recoverable: true,
         });
         return;
-      case "plan":
+      case "plan": {
+        const labels = STEP_LABELS[event.plan.intent] ?? [];
+        this.plan(event.plan.intent, labels);
         return;
+      }
     }
   }
 

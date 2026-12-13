@@ -4,11 +4,24 @@ import { spawn, execSync, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import WebSocket from "ws";
 
-const PORT = 5300 + Math.floor(Math.random() * 200);
+// Ask the OS for a free port, then release it, so two tests in one file can
+// never collide and a stale server from an earlier run cannot answer for this one.
+async function freePort(): Promise<number> {
+  const { createServer } = await import("node:net");
+  return new Promise((resolve, reject) => {
+    const srv = createServer();
+    srv.listen(0, () => {
+      const address = srv.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      srv.close(() => (port ? resolve(port) : reject(new Error("no port"))));
+    });
+    srv.on("error", reject);
+  });
+}
 
-async function boot(): Promise<ChildProcess> {
+async function boot(port: number): Promise<ChildProcess> {
   const child = spawn("./node_modules/.bin/tsx", ["src/server.ts"], {
-    env: { ...process.env, PORT: String(PORT), KARO_HEADLESS: "1" },
+    env: { ...process.env, PORT: String(port), KARO_HEADLESS: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout!.on("data", (d) => {
@@ -16,7 +29,7 @@ async function boot(): Promise<ChildProcess> {
   });
   for (let i = 0; i < 60; i += 1) {
     try {
-      const res = await fetch(`http://localhost:${PORT}/api/health`);
+      const res = await fetch(`http://localhost:${port}/api/health`);
       if (res.ok) return child;
     } catch {
       /* not up yet */
@@ -26,9 +39,9 @@ async function boot(): Promise<ChildProcess> {
   throw new Error("server did not start");
 }
 
-function client(): Promise<WebSocket> {
+function client(port: number): Promise<WebSocket> {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(`ws://localhost:${PORT}/ws`);
+    const ws = new WebSocket(`ws://localhost:${port}/ws`);
     ws.on("open", () => resolve(ws));
     ws.on("error", reject);
   });
@@ -68,9 +81,10 @@ function stop(child: ChildProcess): void {
 }
 
 test("bill payment only completes after an explicit yes", async () => {
-  const server = await boot();
+  const port = await freePort();
+  const server = await boot(port);
   try {
-    const ws = await client();
+    const ws = await client(port);
 
     // 1. No confirm -> no payment.
     let waiting = waitFor(ws, ["confirm_request"]);
@@ -97,9 +111,10 @@ test("bill payment only completes after an explicit yes", async () => {
 });
 
 test("a wrong amount stops before the gate", async () => {
-  const server = await boot();
+  const port = await freePort();
+  const server = await boot(port);
   try {
-    const ws = await client();
+    const ws = await client(port);
     const seen = waitFor(ws, ["error"]);
     ws.send(JSON.stringify({ type: "say", text: "bijli ka bill bhar do, 900 rupaye" }));
     const { seen: events, match: error } = await seen;
@@ -112,9 +127,10 @@ test("a wrong amount stops before the gate", async () => {
 });
 
 test("a payment without a gate token is rejected by the bill service", async () => {
-  const server = await boot();
+  const port = await freePort();
+  const server = await boot(port);
   try {
-    const res = await fetch(`http://localhost:${PORT}/mock/pay`, {
+    const res = await fetch(`http://localhost:${port}/mock/pay`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ account: "447100238891", amount: 840 }),
