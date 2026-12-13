@@ -105,7 +105,7 @@ export class Protocol {
               { label: "Paise", value: money ? `₹${event.amount}` : "Paise nahi lagenge" },
               { label: "Phir", value: "Phir main aage badh jaunga" },
             ],
-            confirmLabel: money ? `Haan, pay ₹${event.amount}` : "Haan, sahi hai",
+            confirmLabel: money ? `Haan, pay ₹${event.amount}` : "Haan, submit kar do",
             cancelLabel: "Nahi, ruko",
             irreversible: money,
           },
