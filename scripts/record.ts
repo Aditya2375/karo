@@ -9,6 +9,7 @@ import { runPnr } from "../src/adapters/pnr.js";
 import { runTrain } from "../src/adapters/train.js";
 import { runBill } from "../src/adapters/bill.js";
 import { loadEnv, loadProfile } from "../src/config.js";
+import { PlaywrightPage } from "../src/page.js";
 import { createServer } from "node:http";
 import { Agent } from "../src/agent.js";
 import { attachSocket, buildApp } from "../src/app.js";
@@ -27,11 +28,12 @@ const context = await browser.newContext({
   timezoneId: "Asia/Kolkata",
   recordVideo: { dir, size: { width: 1280, height: 800 } },
 });
-const page = await context.newPage();
+const rawPage = await context.newPage();
+const page = new PlaywrightPage(rawPage);
 
 let currentCaption = "";
 setInterval(() => {
-  if (currentCaption) void page.evaluate(injectCaption, currentCaption).catch(() => {});
+  if (currentCaption) void rawPage.evaluate(injectCaption, currentCaption).catch(() => {});
 }, 500);
 
 function injectCaption(t: string) {
@@ -52,8 +54,8 @@ function injectCaption(t: string) {
 
 async function caption(text: string) {
   currentCaption = text;
-  await page
-    .evaluate((t) => {
+  await rawPage
+    .evaluate((t: string) => {
       let bar = document.getElementById("karo-caption");
       if (!bar) {
         bar = document.createElement("div");
@@ -93,10 +95,10 @@ const autoYes = (g: ConfirmGate) => (e: Event) => {
   if (e.type === "confirm_request") setTimeout(() => g.click("yes"), 900);
 };
 
-const hold = (ms: number) => page.waitForTimeout(ms);
+const hold = (ms: number) => rawPage.waitForTimeout(ms);
 
 await caption("Karo · bolo, ho jayega. You say the task in Hinglish. A real Chrome window does it.");
-await page.goto("data:text/html,<body style='margin:0;background:%230a0b0d'></body>");
+await rawPage.goto("data:text/html,<body style='margin:0;background:%230a0b0d'></body>");
 await hold(2600);
 
 await caption("Task 1 · \"12951 train kahan hai\" — a real site, live data, no login, no account");

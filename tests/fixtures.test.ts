@@ -6,19 +6,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BrowserBox } from "../src/browser.js";
-import { findPnrInput, findPnrButton, meaningfulLines, summarize } from "../src/adapters/pnr.js";
+import { firstMatch, INPUT_LADDER, BUTTON_LADDER, meaningfulLines, summarize } from "../src/adapters/pnr.js";
+import { PlaywrightPage } from "../src/page.js";
 
 const read = (name: string) => readFileSync(`fixtures/${name}`, "utf8");
 
 test("the PNR search page still has an input and a submit the ladder can find", async () => {
   const box = new BrowserBox({ headless: true });
-  const page = await box.page();
-  await page.setContent(read("pnr-search.html"), { waitUntil: "domcontentloaded" });
-  const input = await findPnrInput(page);
-  const button = await findPnrButton(page);
+  const raw = await box.page();
+  await raw.setContent(read("pnr-search.html"), { waitUntil: "domcontentloaded" });
+  const page = new PlaywrightPage(raw);
+  const input = await firstMatch(page, INPUT_LADDER);
+  const button = await firstMatch(page, BUTTON_LADDER);
   assert.ok(input, "PNR input not found by any rung of the ladder");
   assert.ok(button, "submit button not found by any rung of the ladder");
-  const placeholder = await input!.getAttribute("placeholder");
+  const placeholder = await raw.getAttribute(input!, "placeholder");
   assert.match(placeholder ?? "", /PNR/i);
   await box.close();
 });

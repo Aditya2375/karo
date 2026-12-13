@@ -1,23 +1,14 @@
-import type { Page } from "playwright-core";
+import type { RemotePage } from "../page.js";
 import type { Emit } from "../types.js";
 import { meaningfulLines } from "./pnr.js";
 
-export async function runTrain(page: Page, train: string, emit: Emit): Promise<{ ok: boolean; summary: string }> {
+export async function runTrain(page: RemotePage, train: string, emit: Emit): Promise<{ ok: boolean; summary: string }> {
   emit({ type: "step", label: `Train ${train} ka live status`, status: "start" });
-  await page.goto(`https://www.confirmtkt.com/train-running-status/${train}`, {
-    waitUntil: "domcontentloaded",
-    timeout: 30_000,
-  });
-  const deadline = Date.now() + 20_000;
-  let body = "";
-  while (Date.now() < deadline) {
-    await page.waitForTimeout(800);
-    body = await page.evaluate(() => document.body.innerText);
-    if (/Yet to start|Running|Reached|Last Updated|Departed/i.test(body)) break;
-  }
+  await page.goto(`https://www.confirmtkt.com/train-running-status/${train}`, 30_000);
+  await page.waitForBodyText("Yet to start|Running|Reached|Last Updated|Departed", 20_000);
   emit({ type: "step", label: `Train ${train} ka live status`, status: "done" });
 
-  const lines = meaningfulLines(body);
+  const lines = meaningfulLines(await page.bodyText());
   const running = lines.find((l) => /^(Yet to start|Running|Reached|Departed|Not started)/i.test(l) || /Late by \d/i.test(l));
   const updated = lines.find((l) => /^Last Updated/i.test(l));
   const station = lines.find((l) => /^Station$/i.test(l));

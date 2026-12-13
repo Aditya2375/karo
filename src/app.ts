@@ -11,6 +11,7 @@ import type { Profile } from "./config.js";
 import type { Event } from "./types.js";
 import { Protocol } from "./protocol.js";
 import { maybeRunGeneric } from "./generic/index.js";
+import { SocketRemotePage } from "./remote.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -95,8 +96,26 @@ export function attachSocket(server: Server, agent: Agent): WebSocketServer {
       }
       // The page contract: task.submit, gate.decision, cancel. The older
       // say / confirm / stop frames still work so scripts and tests keep running.
+      if (msg.type === "step.result") {
+        agent.remoteResolve(msg as { id?: string; ok?: boolean; value?: unknown; error?: string });
+        return;
+      }
       if ((msg.type === "task.submit" || msg.type === "say") && msg.text) {
-        const target = (msg as { target?: { kind?: string; url?: string } }).target;
+        const target = (msg as { target?: { kind?: string; url?: string; tabId?: number } }).target;
+        if (target?.kind === "tab") {
+          // The person's own Chrome, through the extension. The adapters do not
+          // know the difference: they see the same nine calls.
+          agent.setRemote(new SocketRemotePage((frame) => {
+            if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(frame));
+          }));
+          protocol.beginTask(msg.text);
+          try {
+            await agent.handle(msg.text, emit);
+          } finally {
+            agent.clearRemote();
+          }
+          return;
+        }
         const url = target?.kind === "url" && target.url ? target.url : null;
         if (url) {
           protocol.beginTask(msg.text);

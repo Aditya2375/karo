@@ -1,5 +1,7 @@
 import type { Page } from "playwright-core";
 import { BrowserBox } from "./browser.js";
+import { PlaywrightPage, type RemotePage } from "./page.js";
+import { SocketRemotePage } from "./remote.js";
 import { ConfirmGate } from "./gate.js";
 import { plan as planTask } from "./llm.js";
 import { planFromRules } from "./parse.js";
@@ -22,6 +24,7 @@ export class Agent {
   readonly gate = new ConfirmGate();
   private box: BrowserBox;
   private busy = false;
+  private remote: SocketRemotePage | null = null;
   private correction: string | null = null;
 
   constructor(private readonly config: AgentConfig) {
@@ -31,6 +34,31 @@ export class Agent {
   async page(): Promise<Page> {
     if (this.config.page) return this.config.page;
     return this.box.page();
+  }
+
+  /**
+   * The driver the adapters see. Today it wraps a Playwright page; the same
+   * interface is what a browser already open on the desk would implement.
+   */
+  async driver(): Promise<RemotePage> {
+    if (this.remote) return this.remote;
+    return new PlaywrightPage(await this.page());
+  }
+
+  /** Drive the person's own tab through the extension instead of launching Chrome. */
+  setRemote(remote: SocketRemotePage): void {
+    this.remote = remote;
+  }
+
+  remoteResolve(frame: { id?: string; ok?: boolean; value?: unknown; error?: string; evidence?: string }): boolean {
+    if (!this.remote) return false;
+    this.remote.resolve(frame);
+    return true;
+  }
+
+  clearRemote(): void {
+    this.remote?.rejectAll();
+    this.remote = null;
   }
 
   async close(): Promise<void> {
@@ -71,7 +99,7 @@ export class Agent {
         return;
       }
 
-      const page = await this.page();
+      const driver = await this.driver();
       if (plan.intent === "pnr") {
         if (!plan.pnr) {
           emit({ type: "error", message: "PNR number nahi mila.", recovery: "10 digit PNR bolen." });
@@ -111,7 +139,7 @@ export class Agent {
           return;
         }
 
-        const out = await runPnr(page, pnr, emit);
+        const out = await runPnr(driver, pnr, emit);
         if (out.ok) {
           emit({ type: "speak", text: out.summary });
           emit({ type: "result", ok: true, summary: out.summary });
@@ -124,7 +152,7 @@ export class Agent {
           emit({ type: "error", message: "Train number nahi mila.", recovery: "Train number bolen, jaise 12951." });
           return;
         }
-        const out = await runTrain(page, plan.train, emit);
+        const out = await runTrain(driver, plan.train, emit);
         if (out.ok) {
           emit({ type: "speak", text: out.summary });
           emit({ type: "result", ok: true, summary: out.summary });
@@ -133,7 +161,7 @@ export class Agent {
       }
 
       if (plan.intent === "bill") {
-        const out = await runBill(page, this.config.baseUrl, this.config.profile, this.gate, emit, plan.amount);
+        const out = await runBill(driver, this.config.baseUrl, this.config.profile, this.gate, emit, plan.amount);
         emit({ type: "result", ok: out.ok, summary: out.summary });
         return;
       }

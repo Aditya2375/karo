@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { BrowserBox } from "../src/browser.js";
 import { ConfirmGate } from "../src/gate.js";
 import { runBill } from "../src/adapters/bill.js";
+import { PlaywrightPage } from "../src/page.js";
 import type { Event } from "../src/types.js";
 
 const PAGE = `<!doctype html><html><body>
@@ -39,7 +40,7 @@ test("a payment that produces no receipt is a failure, not a success", async () 
   };
 
   try {
-    const out = await runBill(page, "http://localhost:5301", { provider: "BESCOM", account: "447100238891", due: 840 }, gate, emit, 840);
+    const out = await runBill(new PlaywrightPage(page), "http://localhost:5301", { provider: "BESCOM", account: "447100238891", due: 840 }, gate, emit, 840);
     assert.equal(out.ok, false, "the agent must not report success without a receipt");
     assert.ok(events.some((e) => e.type === "error" && /confirm nahi hua/i.test(e.message)));
   } finally {

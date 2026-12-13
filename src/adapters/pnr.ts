@@ -1,4 +1,4 @@
-import type { Page } from "playwright-core";
+import type { RemotePage } from "../page.js";
 import type { Emit } from "../types.js";
 
 const NAV_JUNK = [
@@ -8,6 +8,9 @@ const NAV_JUNK = [
   "Partners", "ixigo", "abhibus", "Legal", "Privacy Policy", "Terms & Conditions", "Alternate Travel Plan",
   "Apps", "Follow us", "©", "CHANGE", "Go Back", "CHECK PNR STATUS",
 ];
+
+export const INPUT_LADDER = ["#pnr-input-desktop", "#pnr-input-mobile", 'input[placeholder*="PNR" i]', 'input[name*="pnr" i]'];
+export const BUTTON_LADDER = ["#pnr-btn-desktop", "#pnr-btn-mobile", 'button:has-text("Check PNR Status")', 'button[type="submit"]'];
 
 export function meaningfulLines(body: string): string[] {
   return body
@@ -27,37 +30,26 @@ export function summarize(lines: string[]): string {
   const fallback = dropped.find((l) => /not yet|flushed|invalid/i.test(l));
   const bits = [train, seat, chart, platform, fallback].filter(Boolean) as string[];
   const picked = bits.length ? bits : dropped.slice(0, 2);
-  // De-duplicate: a line often matches more than one pattern.
   const unique = [...new Set(picked.map((l) => l.slice(0, 140)))];
   return unique.slice(0, 4).join(". ");
 }
 
-export async function findPnrInput(page: Page) {
-  return (
-    (await page.$("#pnr-input-desktop")) ??
-    (await page.$("#pnr-input-mobile")) ??
-    (await page.$('input[placeholder*="PNR" i]')) ??
-    (await page.$('input[name*="pnr" i]'))
-  );
+/** Walks the selector ladder and returns the first rung the page answers to. */
+export async function firstMatch(page: RemotePage, ladder: string[]): Promise<string | null> {
+  for (const selector of ladder) {
+    if (await page.exists(selector)) return selector;
+  }
+  return null;
 }
 
-export async function findPnrButton(page: Page) {
-  return (
-    (await page.$("#pnr-btn-desktop")) ??
-    (await page.$("#pnr-btn-mobile")) ??
-    (await page.$('button:has-text("Check PNR Status")')) ??
-    (await page.$('button[type="submit"]'))
-  );
-}
-
-export async function runPnr(page: Page, pnr: string, emit: Emit): Promise<{ ok: boolean; summary: string }> {
+export async function runPnr(page: RemotePage, pnr: string, emit: Emit): Promise<{ ok: boolean; summary: string }> {
   emit({ type: "step", label: "Indian Railways PNR page khol raha hoon", status: "start" });
-  await page.goto("https://www.confirmtkt.com/pnr-status", { waitUntil: "domcontentloaded", timeout: 30_000 });
-  await page.waitForTimeout(1200);
-  emit({ type: "step", label: "Indian Railways PNR page khol raha hoon", status: "done", detail: page.url() });
+  await page.goto("https://www.confirmtkt.com/pnr-status", 30_000);
+  await page.wait(1200);
+  emit({ type: "step", label: "Indian Railways PNR page khol raha hoon", status: "done", detail: await page.currentUrl() });
 
   emit({ type: "step", label: `PNR ${pnr} likh raha hoon`, status: "start" });
-  const input = await findPnrInput(page);
+  const input = await firstMatch(page, INPUT_LADDER);
   if (!input) {
     emit({ type: "step", label: `PNR ${pnr} likh raha hoon`, status: "fail", detail: "input not found" });
     emit({
@@ -67,25 +59,17 @@ export async function runPnr(page: Page, pnr: string, emit: Emit): Promise<{ ok:
     });
     return { ok: false, summary: "" };
   }
-  await input.fill(pnr);
+  await page.fill(input, pnr);
   emit({ type: "step", label: `PNR ${pnr} likh raha hoon`, status: "done" });
 
   emit({ type: "step", label: "Status check kar raha hoon", status: "start" });
-  const button = await findPnrButton(page);
-  if (button) await button.click().catch(() => {});
-  else await page.keyboard.press("Enter");
-
-  const deadline = Date.now() + 20_000;
-  let body = "";
-  while (Date.now() < deadline) {
-    await page.waitForTimeout(700);
-    body = await page.evaluate(() => document.body.innerText);
-    if (/PNR not yet|Flushed|Chart|CNF|WL|RAC|Booking Status|Passenger/i.test(body)) break;
-  }
+  const button = await firstMatch(page, BUTTON_LADDER);
+  if (button) await page.click(button).catch(() => {});
+  await page.waitForBodyText("PNR not yet|Flushed|Chart|CNF|WL|RAC|Booking Status|Passenger", 20_000);
   emit({ type: "step", label: "Status check kar raha hoon", status: "done" });
 
-  const lines = meaningfulLines(body);
-  const summary = summarize(lines);
+  const body = await page.bodyText();
+  const summary = summarize(meaningfulLines(body));
   if (!summary) {
     emit({
       type: "error",

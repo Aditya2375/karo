@@ -4,6 +4,7 @@
  * frames that go on the landing page.
  */
 import { BrowserBox } from "../src/browser.js";
+import { PlaywrightPage } from "../src/page.js";
 import { ConfirmGate } from "../src/gate.js";
 import { runPnr } from "../src/adapters/pnr.js";
 import { runTrain } from "../src/adapters/train.js";
@@ -13,7 +14,7 @@ import type { Event } from "../src/types.js";
 import { spawn, type ChildProcess } from "node:child_process";
 
 loadEnv();
-const shot = (page: any, name: string) => page.screenshot({ path: `artifacts/${name}.png`, fullPage: false });
+const shot = (page: any, name: string) => page.raw.screenshot({ path: `artifacts/${name}.png`, fullPage: false });
 const log = (e: Event) => {
   if (e.type === "step") console.log(`  [${e.status}] ${e.label}${e.detail ? ` — ${e.detail}` : ""}`);
   if (e.type === "speak") console.log(`  say: ${e.text}`);
@@ -44,7 +45,7 @@ try {
 }
 
 const box = new BrowserBox({ headless: true });
-const page = await box.page();
+const page = new PlaywrightPage(await box.page());
 const profile = loadProfile().electricity;
 
 const pnr = process.argv[2];
