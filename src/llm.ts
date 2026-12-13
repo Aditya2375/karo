@@ -13,6 +13,25 @@ Rules:
 
 const INTENTS = new Set(["pnr", "train", "bill", "unknown"]);
 
+/**
+ * Evidence a sentence must carry before a task may claim it. The model is good
+ * at language and bad at knowing what it is allowed to decide.
+ */
+function supported(intent: Plan["intent"], said: string): Plan["intent"] | null {
+  if (intent === "unknown") return "unknown";
+  if (intent === "pnr") {
+    const words = /pnr|ticket|booking status|seat status|chart/;
+    return words.test(said) || /\d{10}/.test(said) ? "pnr" : null;
+  }
+  if (intent === "train") {
+    return /train|running status|live status|kahan hai|kaha hai/.test(said) ? "train" : null;
+  }
+  if (intent === "bill") {
+    return /bill|bijli|electricity|water bill|pay|payment|rupaye|rupees|rs\b/.test(said) ? "bill" : null;
+  }
+  return null;
+}
+
 function config() {
   return {
     base: (process.env.KARO_LLM_BASE_URL ?? "https://openrouter.ai/api/v1").replace(/\/$/, ""),
@@ -70,8 +89,14 @@ export async function plan(raw: string): Promise<Plan> {
     const amount = typeof json.amount === "number" && said.includes(String(json.amount)) ? json.amount : fallback.amount;
     const train = typeof json.train === "string" && /^\d{1,5}$/.test(json.train) && said.includes(json.train) ? json.train : fallback.train;
 
+    // The model must not force an unrelated sentence into a task. An intent is
+    // accepted only when the words in the sentence actually support it;
+    // otherwise the sentence is unknown and falls through to the general path.
+    const intent = supported(json.intent as Plan["intent"], said);
+    if (!intent) return fallback;
+
     return {
-      intent: json.intent as Plan["intent"],
+      intent,
       pnr,
       amount,
       train,
