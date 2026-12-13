@@ -66,10 +66,14 @@ export async function runPnr(page: RemotePage, pnr: string, emit: Emit): Promise
   const button = await firstMatch(page, BUTTON_LADDER);
   if (button) await page.click(button).catch(() => {});
   await page.waitForBodyText("PNR not yet|Flushed|Chart|CNF|WL|RAC|Booking Status|Passenger", 20_000);
-  emit({ type: "step", label: "Status check kar raha hoon", status: "done" });
-
   const body = await page.bodyText();
-  const summary = summarize(meaningfulLines(body));
+  const lines = meaningfulLines(body);
+  // What the page actually said, in a few words, so the row shows evidence
+  // rather than repeating its own label.
+  const evidenceLine = lines.find((l) => /\b(CNF|WL|RAC|Flushed|not yet|Chart)\b/i.test(l)) ?? lines[0] ?? "";
+  emit({ type: "step", label: "Status check kar raha hoon", status: "done", detail: evidenceLine.slice(0, 70) || "page ne jawab diya" });
+
+  const summary = summarize(lines);
   if (!summary) {
     emit({
       type: "error",

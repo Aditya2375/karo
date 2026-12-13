@@ -1,0 +1,18 @@
+KARO — INSTALL (2 minutes)
+
+1. Unzip karo-extension.zip. You get a folder called karo-extension.
+2. Open Chrome and go to: chrome://extensions
+3. Top right: turn ON "Developer mode".
+4. Top left: click "Load unpacked".
+5. Pick the karo-extension folder itself — the one that has manifest.json in it,
+   not the folder it came in.
+6. Done. Open any page; a small mark appears in the bottom-right corner.
+
+TO USE IT
+   Ctrl+Shift+Space          arms it
+   hold Space, speak, let go one sentence, sent on release
+   tap Space                 hands-free, keeps listening; tap again to stop
+   Escape                    always gets out
+
+A task only runs while the local engine is up (npm start in the repo, port 8787).
+Without it the panel says so in one line and stays usable.

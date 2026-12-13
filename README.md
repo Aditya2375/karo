@@ -85,10 +85,20 @@ state an outcome, and for an older or low-literacy user it is the only comfortab
   difference is deliberate: general agents are impressive in a blog post and unreliable on stage.
 - `artifacts/karo-demo-fallback.mp4` is a recorded run for the case where the venue network dies.
 
+## The extension
+
+`extension/` is the shipped build: load it unpacked at chrome://extensions, press Ctrl+Shift+Space,
+hold Space to talk, tap Space for hands-free. It drives the tab you already have open instead of a
+window the engine launches, using the same task library, the same verification and the same gate.
+Start the engine first (`npm start`), then the mark in the corner turns green.
+
+MIT covers the whole repository, including `extension/`.
+
 ## Layout
 
 ```
-src/            engine: server, app, planner, gate, browser, adapters
+src/            engine: server, app, planner, gate, page seam, remote page, adapters
+extension/      the Chrome extension: the tab you already have open
 web/            front end (owned separately); public/ is the reference UI
 mock/           the local biller the money demo drives
 tests/          parser, gate, end-to-end flows, and saved-DOM snapshot tests
