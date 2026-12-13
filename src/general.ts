@@ -85,6 +85,49 @@ export async function planGeneral(
 /** An instruction that asks the agent to change the world, not to read it. */
 const IRREVERSIBLE_ASK = /\b(pay|order|book|buy|purchase|transfer|send|delete|post)\b\s*(kar|karo|karna|do|dijiye|de|dao)\b/i;
 
+/**
+ * Turns a spoken destination into an absolute URL. It never resolves relative
+ * to the page the person is on: "wikipedia" must not become google.com/wikipedia.
+ */
+export function resolveTargetUrl(target: string): string {
+  const name = target.trim().replace(/[?.!,]+$/, "");
+  if (/^https?:\/\//i.test(name)) return name;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(name)) return `https://${name}`;
+  const slug = name.toLowerCase().replace(/\s+/g, "");
+  return `https://${slug}.org`;
+}
+
+/** "Open X" without a model call: one navigation, one check, no guessing. */
+export async function runOpen(
+  page: RemotePage,
+  target: string,
+  emit: Emit,
+): Promise<{ ok: boolean; summary: string }> {
+  const url = resolveTargetUrl(target);
+  const search = `https://duckduckgo.com/?q=${encodeURIComponent(target)}`;
+  const label = `Opening ${target}`;
+  emit({ type: "step", label, status: "start", detail: url });
+  try {
+    await page.goto(url, 25_000);
+  } catch {
+    emit({ type: "step", label, status: "warn", detail: `${url} did not load, searching instead` });
+    await page.goto(search, 25_000).catch(() => {});
+  }
+  const landed = await page.currentUrl();
+  if (!landed || landed.startsWith("about:")) {
+    emit({ type: "step", label, status: "fail", detail: "no page loaded" });
+    emit({
+      type: "error",
+      message: `I could not open ${target}.`,
+      recovery: "Say the site's address, like \"open wikipedia.org\".",
+    });
+    return { ok: false, summary: "" };
+  }
+  const title = await page.evaluate<string>("document.title").catch(() => "");
+  emit({ type: "step", label, status: "done", detail: landed.slice(0, 80) });
+  return { ok: true, summary: title || landed };
+}
+
 export async function runGeneral(
   page: RemotePage,
   instruction: string,

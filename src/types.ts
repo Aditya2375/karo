@@ -1,10 +1,12 @@
-export type IntentName = "pnr" | "train" | "bill" | "unknown";
+export type IntentName = "pnr" | "train" | "bill" | "open" | "unknown";
 
 export interface Plan {
   intent: IntentName;
   pnr?: string;
   train?: string;
   amount?: number;
+  /** What to open, when the instruction is "open X". */
+  target?: string;
   /** Short Hinglish line the agent says before it starts working. */
   say: string;
   /** Where the plan came from. Shown in the step log so the demo is honest. */

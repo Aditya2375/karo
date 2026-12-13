@@ -16,6 +16,19 @@ const HINDI_DIGITS: Record<string, string> = {
   "पांच": "5", "पाँच": "5", "छह": "6", "सात": "7", "आठ": "8", "नौ": "9",
 };
 
+/** Politeness is not part of the instruction. Strip it before matching. */
+const POLITE_HEAD = /^(please|pls|can you|could you|would you|will you|can u|kya aap|kripya|kindly|hey|ok|okay|so)\s+/i;
+const POLITE_TAIL = /\s+(please|plz)$/i;
+
+export function stripPoliteness(text: string): string {
+  let out = text.trim();
+  for (;;) {
+    const next = out.replace(POLITE_HEAD, "").replace(POLITE_TAIL, "").trim();
+    if (next === out) return out;
+    out = next;
+  }
+}
+
 export function normalize(text: string): string {
   let out = text.toLowerCase().trim();
   for (const [word, digit] of Object.entries(HINDI_DIGITS)) out = out.split(word).join(digit);
@@ -72,7 +85,7 @@ function amountOf(text: string): number | undefined {
  * which is what keeps the demo alive when the venue wifi is not.
  */
 export function planFromRules(raw: string): Plan {
-  const text = normalize(raw);
+  const text = stripPoliteness(normalize(raw));
   const numbers = digitsOf(text);
 
   if (hasAny(text, PNR_WORDS) || (numbers[0]?.length === 10 && !hasAny(text, BILL_WORDS))) {
@@ -110,6 +123,19 @@ export function planFromRules(raw: string): Plan {
 
   if (numbers[0]?.length === 10) {
     return { intent: "pnr", pnr: numbers[0], say: `Checking PNR ${numbers[0]}.`, source: "rules" };
+  }
+
+  // "open X", "X khol do", "go to X": a destination, not a search.
+  const openMatch =
+    text.match(/^(?:open|goto|go to|launch|visit)\s+(.+)$/i) ??
+    text.match(/^(.+?)\s+(?:khol do|kholo|khol de|kholo na|khol)$/i) ??
+    text.match(/^(.+?)\s+(?:khol|open)\s*(?:do|karo)?$/i);
+  if (openMatch) {
+    const target = openMatch[1]
+      .replace(/\b(please|plz|karo|kar do|na)\b/gi, "")
+      .replace(/[?.!,]+$/, "")
+      .trim();
+    if (target) return { intent: "open", target, say: `Opening ${target}.`, source: "rules" };
   }
 
   return {
