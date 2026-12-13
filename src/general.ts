@@ -142,7 +142,7 @@ export function resolveTargetUrl(target: string): string {
   const key = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const known = KNOWN_SITES[key] ?? KNOWN_SITES[key.replace(/ /g, "")];
   if (known) return known;
-  const search = `https://duckduckgo.com/?q=${encodeURIComponent(name)}`;
+  const search = `https://www.google.com/search?q=${encodeURIComponent(name)}`;
   // One word nobody mapped: try the .com, and the search fallback catches a miss.
   if (/^[a-z0-9]+$/.test(key)) return `https://${key}.com`;
   // A phrase ("the confirmtkt website"): searching for it always lands somewhere.
@@ -156,7 +156,7 @@ export async function runOpen(
   emit: Emit,
 ): Promise<{ ok: boolean; summary: string }> {
   const url = resolveTargetUrl(target);
-  const search = `https://duckduckgo.com/?q=${encodeURIComponent(target)}`;
+  const search = `https://www.google.com/search?q=${encodeURIComponent(target)}`;
   const label = `Opening ${target}`;
   emit({ type: "step", label, status: "start", detail: url });
   try {
