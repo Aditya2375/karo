@@ -20,11 +20,16 @@ export function meaningfulLines(body: string): string[] {
 /** Picks the lines worth reading aloud out of whatever the site returned. */
 export function summarize(lines: string[]): string {
   const dropped = lines.filter((l) => !/^PNR\s*:/i.test(l));
-  const train = dropped.find((l) => /train|exp|sf|rajdhani|express/i.test(l));
-  const status = dropped.find((l) => /confirm|waitlist|wl|rac|cnf|not yet|flushed|chart|departure|arrival|platform/i.test(l));
-  const bits = [train, status].filter(Boolean) as string[];
+  const train = dropped.find((l) => /train|exp\b|sf\b|rajdhani|express/i.test(l));
+  const seat = dropped.find((l) => /\b(CNF|CONFIRM|WL|RAC|CAN)\b|B\d\/\d|S\d\/\d/i.test(l));
+  const chart = dropped.find((l) => /chart prepared|chart not prepared/i.test(l));
+  const platform = dropped.find((l) => /platform/i.test(l));
+  const fallback = dropped.find((l) => /not yet|flushed|invalid/i.test(l));
+  const bits = [train, seat, chart, platform, fallback].filter(Boolean) as string[];
   const picked = bits.length ? bits : dropped.slice(0, 2);
-  return picked.map((l) => l.slice(0, 140)).join(". ");
+  // De-duplicate: a line often matches more than one pattern.
+  const unique = [...new Set(picked.map((l) => l.slice(0, 140)))];
+  return unique.slice(0, 4).join(". ");
 }
 
 export async function findPnrInput(page: Page) {
