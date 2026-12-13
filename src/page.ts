@@ -20,6 +20,10 @@ export interface RemotePage {
   waitForBodyText(pattern: string, timeoutMs: number): Promise<boolean>;
   /** Run one expression in the page. Kept to single expressions on purpose. */
   evaluate<T>(expression: string): Promise<T>;
+  /** A key press on whatever has focus. */
+  press(key: string): Promise<void>;
+  /** Poll an expression until it is truthy. */
+  waitForEval(expression: string, timeoutMs: number): Promise<boolean>;
   wait(ms: number): Promise<void>;
   currentUrl(): Promise<string>;
 }
@@ -82,6 +86,19 @@ export class PlaywrightPage implements RemotePage {
 
   async evaluate<T>(expression: string): Promise<T> {
     return this.page.evaluate(expression) as Promise<T>;
+  }
+
+  async press(key: string): Promise<void> {
+    await this.page.keyboard.press(key);
+  }
+
+  async waitForEval(expression: string, timeoutMs: number): Promise<boolean> {
+    try {
+      await this.page.waitForFunction(expression, undefined, { timeout: timeoutMs, polling: 400 });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async wait(ms: number): Promise<void> {

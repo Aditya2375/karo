@@ -11,6 +11,8 @@ import { runBill, type BillProfile } from "./adapters/bill.js";
 import type { Emit, Event, Plan } from "./types.js";
 import { extractPnr } from "./parse.js";
 import { maybeRunGeneric } from "./generic/index.js";
+import { runGeneral } from "./general.js";
+import { llmEnabled } from "./llm.js";
 
 export interface AgentConfig {
   baseUrl: string;
@@ -71,7 +73,7 @@ export class Agent {
 
   async handle(text: string, emit: Emit): Promise<void> {
     if (this.busy) {
-      emit({ type: "error", message: "Ek kaam abhi chal raha hai.", recovery: "Uske khatam hone ka intezaar karein." });
+      emit({ type: "error", message: "One task is already running.", recovery: "Wait for it to finish." });
       return;
     }
     this.busy = true;
@@ -87,14 +89,20 @@ export class Agent {
       emit({ type: "speak", text: plan.say });
 
       if (plan.intent === "unknown") {
-        // Experimental: any URL plus one instruction, read-only. It returns
-        // false when the instruction carries no address, so the three built-in
-        // tasks are untouched and it is never on the demo path.
+        // Anything that is not one of the three built-in tasks goes to the
+        // general path: the model plans it in the page's own vocabulary, and
+        // every step is verified. It never fails silently.
+        if (llmEnabled()) {
+          const out = await runGeneral(await this.driver(), text, emit, this.gate);
+          if (out.ok || out.summary) emit({ type: "result", ok: out.ok, summary: out.summary });
+          return;
+        }
+        // No model key: the read-only rule mode still handles a URL + instruction.
         if (await maybeRunGeneric(await this.page(), text, emit)) return;
         emit({
           type: "error",
-          message: "Yeh kaam mujhe nahi aata.",
-          recovery: "Do kaam aate hain: PNR check, aur bijli ka bill.",
+          message: "I could not work that out on this page.",
+          recovery: "I can check a PNR, look up a train, or pay a bill.",
         });
         return;
       }
@@ -102,7 +110,7 @@ export class Agent {
       const driver = await this.driver();
       if (plan.intent === "pnr") {
         if (!plan.pnr) {
-          emit({ type: "error", message: "PNR number nahi mila.", recovery: "10 digit PNR bolen." });
+          emit({ type: "error", message: "I did not get a PNR.", recovery: "Say a 10 digit PNR." });
           return;
         }
 
@@ -113,9 +121,9 @@ export class Agent {
         let confirmed = false;
         for (let attempt = 0; attempt < 3 && !confirmed; attempt += 1) {
           const spoken = pnr.split("").join(" ");
-          const summary = `PNR ${spoken}. Sahi hai?`;
-          emit({ type: "step", label: "PNR padh raha hoon", status: "done", detail: spoken });
-          emit({ type: "speak", text: `${pnr.split("").join(", ")}. Sahi hai?` });
+          const summary = `PNR ${spoken}. Is that right?`;
+          emit({ type: "step", label: "Reading the PNR", status: "done", detail: spoken });
+          emit({ type: "speak", text: `${pnr.split("").join(", ")}. Is that right?` });
           emit({ type: "confirm_request", summary, kind: "pnr" } as Event);
           const decision = await this.gate.ask(summary);
           if (decision === "yes") {
@@ -125,17 +133,17 @@ export class Agent {
           if (this.correction) {
             const fixed = this.correction;
             this.correction = null;
-            emit({ type: "step", label: "Theek kiya", status: "done", detail: fixed.split("").join(" ") });
-            emit({ type: "speak", text: `Theek hai, ${fixed.split("").join(", ")}.` });
+            emit({ type: "step", label: "Corrected", status: "done", detail: fixed.split("").join(" ") });
+            emit({ type: "speak", text: `Okay, ${fixed.split("").join(", ")}.` });
             pnr = fixed;
             continue;
           }
-          emit({ type: "speak", text: "Theek hai, ruk gaya." });
-          emit({ type: "result", ok: false, summary: "PNR check cancel. Kuch nahi kiya." });
+          emit({ type: "speak", text: "Stopped." });
+          emit({ type: "result", ok: false, summary: "Cancelled. Nothing was done." });
           return;
         }
         if (!confirmed) {
-          emit({ type: "result", ok: false, summary: "PNR confirm nahi hua. Kuch nahi kiya." });
+          emit({ type: "result", ok: false, summary: "Not confirmed. Nothing was done." });
           return;
         }
 
@@ -149,7 +157,7 @@ export class Agent {
 
       if (plan.intent === "train") {
         if (!plan.train) {
-          emit({ type: "error", message: "Train number nahi mila.", recovery: "Train number bolen, jaise 12951." });
+          emit({ type: "error", message: "I did not get a train number.", recovery: "Say a train number, like 12951." });
           return;
         }
         const out = await runTrain(driver, plan.train, emit);
@@ -169,8 +177,8 @@ export class Agent {
       const message = err instanceof Error ? err.message : String(err);
       emit({
         type: "error",
-        message: `Kuch galat ho gaya: ${message.slice(0, 120)}`,
-        recovery: "Dobara bolen. Agar phir bhi na ho, bill demo alag page par chalta hai.",
+        message: `Something went wrong: ${message.slice(0, 120)}`,
+        recovery: "Ask again. If it still fails, the bill demo runs on its own page.",
       });
     } finally {
       this.busy = false;

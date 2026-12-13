@@ -3,10 +3,10 @@ import type { Emit } from "../types.js";
 import { meaningfulLines } from "./pnr.js";
 
 export async function runTrain(page: RemotePage, train: string, emit: Emit): Promise<{ ok: boolean; summary: string }> {
-  emit({ type: "step", label: "Train ka live status", status: "start", detail: train });
+  emit({ type: "step", label: "Checking the live train status", status: "start", detail: train });
   await page.goto(`https://www.confirmtkt.com/train-running-status/${train}`, 30_000);
   await page.waitForBodyText("Yet to start|Running|Reached|Last Updated|Departed", 20_000);
-  emit({ type: "step", label: "Train ka live status", status: "done", detail: train });
+  emit({ type: "step", label: "Checking the live train status", status: "done", detail: train });
 
   const lines = meaningfulLines(await page.bodyText());
   const running = lines.find((l) => /^(Yet to start|Running|Reached|Departed|Not started)/i.test(l) || /Late by \d/i.test(l));
@@ -16,7 +16,7 @@ export async function runTrain(page: RemotePage, train: string, emit: Emit): Pro
     [running, updated?.replace(/\s*,\s*\(Disclaimer.*$/i, "")].filter(Boolean).join(". ") ||
     (station ? station.slice(0, 120) : "");
   if (!summary) {
-    emit({ type: "error", message: "Train ka status nahi mila.", recovery: "Train number check karke dobara bolen." });
+    emit({ type: "error", message: "I could not get the train status.", recovery: "Check the train number and ask again." });
     return { ok: false, summary: "" };
   }
   return { ok: true, summary };

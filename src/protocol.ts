@@ -13,15 +13,15 @@ export type Send = (frame: unknown) => void;
 
 /** The steps each built-in task runs, in order, matching what the adapters emit. */
 const STEP_LABELS: Record<string, string[]> = {
-  pnr: ["PNR padh raha hoon", "Indian Railways PNR page khol raha hoon", "PNR likh raha hoon", "Status check kar raha hoon", "Jawab mil gaya"],
-  train: ["Train ka live status"],
+  pnr: ["Reading the PNR", "Opening the PNR page", "Typing the PNR", "Checking the status", "Got the answer"],
+  train: ["Checking the live train status"],
   bill: [
-    "BESCOM ka bill page khol raha hoon",
-    "Account daal raha hoon",
-    "Bill mil gaya",
-    "Amount daal raha hoon",
-    "Aapne haan kaha, payment bhej raha hoon",
-    "Payment ho gaya",
+    "Opening the bill page",
+    "Typing the account number",
+    "Got the bill",
+    "Typing the amount",
+    "You said yes. Sending the payment",
+    "Payment done",
   ],
 };
 
@@ -70,6 +70,10 @@ export class Protocol {
       case "heard":
         return;
       case "step": {
+        // A row is born on step.start and nothing else. A verify that arrives
+        // without a start would create an orphan row with no label, which reads
+        // as a bug on screen.
+        if (event.status !== "start" && !this.ids.has(event.label)) return;
         const id = this.idFor(event.label);
         const discovered = (event as { discovered?: boolean }).discovered;
         if (event.status === "start") {
@@ -98,15 +102,15 @@ export class Protocol {
           type: "gate.open",
           gate: {
             id: this.gateId,
-            title: event.summary,
+            title: "Your confirmation",
             amount: money ? { value: event.amount, currency: "INR" } : undefined,
             facts: [
-              { label: "Kahan", value: "Isi tab mein" },
-              { label: "Paise", value: money ? `₹${event.amount}` : "Paise nahi lagenge" },
-              { label: "Phir", value: "Phir main aage badh jaunga" },
+              { label: "What happens", value: event.summary },
+              { label: "Where", value: event.account ? `Account ${event.account}` : "This tab" },
+              { label: "After this", value: money ? "This can't be undone" : "I carry on" },
             ],
-            confirmLabel: money ? `Haan, pay ₹${event.amount}` : "Haan, submit kar do",
-            cancelLabel: "Nahi, ruko",
+            confirmLabel: money ? `Yes, pay ₹${event.amount}` : "Yes, do it",
+            cancelLabel: "No, stop",
             irreversible: money,
           },
         });
@@ -125,7 +129,11 @@ export class Protocol {
         });
         return;
       case "plan": {
+        // Only the built-in tasks have a known step list. For anything else the
+        // steps are discovered while running, so a plan frame would put a wrong
+        // total on screen ("2 verified of 1").
         const labels = STEP_LABELS[event.plan.intent] ?? [];
+        if (labels.length === 0) return;
         this.plan(event.plan.intent, labels);
         return;
       }

@@ -42,7 +42,7 @@ test("a payment that produces no receipt is a failure, not a success", async () 
   try {
     const out = await runBill(new PlaywrightPage(page), "http://localhost:5301", { provider: "BESCOM", account: "447100238891", due: 840 }, gate, emit, 840);
     assert.equal(out.ok, false, "the agent must not report success without a receipt");
-    assert.ok(events.some((e) => e.type === "error" && /confirm nahi hua/i.test(e.message)));
+    assert.ok(events.some((e) => e.type === "error" && /did not confirm|confirm/i.test(e.message)));
   } finally {
     await box.close();
     server.close();

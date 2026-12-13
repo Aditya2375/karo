@@ -81,11 +81,11 @@ export function planFromRules(raw: string): Plan {
       return {
         intent: "pnr",
         pnr,
-        say: `Theek hai, PNR ${pnr} check kar raha hoon.`,
+        say: `Checking PNR ${pnr}.`,
         source: "rules",
       };
     }
-    return { intent: "pnr", say: "PNR number chahiye, 10 digit.", source: "rules" };
+    return { intent: "pnr", say: "I need a 10 digit PNR.", source: "rules" };
   }
 
   if (hasAny(text, BILL_WORDS)) {
@@ -93,9 +93,7 @@ export function planFromRules(raw: string): Plan {
     return {
       intent: "bill",
       amount,
-      say: amount
-        ? `Theek hai, ${amount} rupaye ka bill bhar raha hoon.`
-        : "Bill bhar raha hoon, amount bata dijiye.",
+      say: amount ? `Paying ₹${amount}.` : "How much is the bill?",
       source: "rules",
     };
   }
@@ -105,18 +103,18 @@ export function planFromRules(raw: string): Plan {
     return {
       intent: "train",
       train: trainNo,
-      say: `Theek hai, train ${trainNo} kahan hai, dekhta hoon.`,
+      say: `Looking up train ${trainNo}.`,
       source: "rules",
     };
   }
 
   if (numbers[0]?.length === 10) {
-    return { intent: "pnr", pnr: numbers[0], say: `Theek hai, PNR ${numbers[0]} check kar raha hoon.`, source: "rules" };
+    return { intent: "pnr", pnr: numbers[0], say: `Checking PNR ${numbers[0]}.`, source: "rules" };
   }
 
   return {
     intent: "unknown",
-    say: "Samajh nahi aaya. PNR check kar sakta hoon, ya bijli ka bill bhar sakta hoon.",
+    say: "I can check a PNR, look up a train, or pay a bill.",
     source: "rules",
   };
 }

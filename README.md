@@ -23,6 +23,7 @@ npm run smoke      # headless end to end against the local biller
 |---|---|---|
 | PNR status | confirmtkt.com, a real public page | Reads the number back digit by digit, you confirm or correct it by voice, then it fills the real form and reads the status out |
 | Train running status | confirmtkt.com, real data | Same engine, different adapter |
+| Anything else | the page you are on | The model plans it in the page's own vocabulary, the engine runs the steps one at a time and verifies each. If it cannot work it out, it says so: "I could not work that out on this page." It never fails silently, and it never pays, books, orders or deletes. |
 | Bill payment | local mock biller in `mock/` | Fills the account and amount, reads the amount back, **stops at the confirm gate**, and only an explicit yes releases the payment |
 
 ## What it deliberately does not do

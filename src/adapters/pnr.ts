@@ -43,26 +43,26 @@ export async function firstMatch(page: RemotePage, ladder: string[]): Promise<st
 }
 
 export async function runPnr(page: RemotePage, pnr: string, emit: Emit): Promise<{ ok: boolean; summary: string }> {
-  emit({ type: "step", label: "Indian Railways PNR page khol raha hoon", status: "start" });
+  emit({ type: "step", label: "Opening the PNR page", status: "start" });
   await page.goto("https://www.confirmtkt.com/pnr-status", 30_000);
   await page.wait(1200);
-  emit({ type: "step", label: "Indian Railways PNR page khol raha hoon", status: "done", detail: await page.currentUrl() });
+  emit({ type: "step", label: "Opening the PNR page", status: "done", detail: await page.currentUrl() });
 
-  emit({ type: "step", label: "PNR likh raha hoon", status: "start", detail: pnr });
+  emit({ type: "step", label: "Typing the PNR", status: "start", detail: pnr });
   const input = await firstMatch(page, INPUT_LADDER);
   if (!input) {
-    emit({ type: "step", label: "PNR likh raha hoon", status: "fail", detail: "input not found" });
+    emit({ type: "step", label: "Typing the PNR", status: "fail", detail: "input not found" });
     emit({
       type: "error",
-      message: "Site ka PNR box nahi mila. Site badal gayi lagti hai.",
-      recovery: "Bill demo chalu hai. Ya dobara bolen, main phir try karunga.",
+      message: "The PNR box was not on the page.",
+      recovery: "The site may have changed. Ask again, or use the bill demo.",
     });
     return { ok: false, summary: "" };
   }
   await page.fill(input, pnr);
-  emit({ type: "step", label: "PNR likh raha hoon", status: "done", detail: pnr });
+  emit({ type: "step", label: "Typing the PNR", status: "done", detail: pnr });
 
-  emit({ type: "step", label: "Status check kar raha hoon", status: "start" });
+  emit({ type: "step", label: "Checking the status", status: "start" });
   const button = await firstMatch(page, BUTTON_LADDER);
   if (button) await page.click(button).catch(() => {});
   await page.waitForBodyText("PNR not yet|Flushed|Chart|CNF|WL|RAC|Booking Status|Passenger", 20_000);
@@ -71,17 +71,17 @@ export async function runPnr(page: RemotePage, pnr: string, emit: Emit): Promise
   // What the page actually said, in a few words, so the row shows evidence
   // rather than repeating its own label.
   const evidenceLine = lines.find((l) => /\b(CNF|WL|RAC|Flushed|not yet|Chart)\b/i.test(l)) ?? lines[0] ?? "";
-  emit({ type: "step", label: "Status check kar raha hoon", status: "done", detail: evidenceLine.slice(0, 70) || "page ne jawab diya" });
+  emit({ type: "step", label: "Checking the status", status: "done", detail: evidenceLine.slice(0, 70) || "the page answered" });
 
   const summary = summarize(lines);
   if (!summary) {
     emit({
       type: "error",
-      message: "Site se jawab nahi aaya.",
-      recovery: "Internet check karke dobara bolen.",
+      message: "The site did not answer.",
+      recovery: "Check the connection and ask again.",
     });
     return { ok: false, summary: "" };
   }
-  emit({ type: "step", label: "Jawab mil gaya", status: "done", detail: summary.slice(0, 90) });
+  emit({ type: "step", label: "Got the answer", status: "done", detail: summary.slice(0, 90) });
   return { ok: true, summary };
 }

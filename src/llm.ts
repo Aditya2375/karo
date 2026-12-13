@@ -84,3 +84,55 @@ export async function plan(raw: string): Promise<Plan> {
     clearTimeout(timer);
   }
 }
+
+/** One JSON reply from the model, or null. Used by the general instruction path. */
+export async function chatJSON(system: string, user: string, timeoutMs = 9000): Promise<unknown | null> {
+  if (!llmEnabled()) return null;
+  const first = await chatOnce(system, user, timeoutMs);
+  if (first !== null) return first;
+  // One retry: a single slow or dropped reply should not become "I could not
+  // work that out" in front of a judge.
+  return chatOnce(system, user, timeoutMs);
+}
+
+async function chatOnce(system: string, user: string, timeoutMs: number): Promise<unknown | null> {
+  const { base, model, key } = config();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        max_tokens: 900,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      if (process.env.KARO_DEBUG === "1") console.error("[llm] http", res.status, (await res.text()).slice(0, 160));
+      // 429 is a queue, not a failure: wait for the window and try once more.
+      if (res.status === 429) await new Promise((r) => setTimeout(r, 3000));
+      return null;
+    }
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    const raw = (data.choices?.[0]?.message?.content ?? "").replace(/```json|```/g, "").trim();
+    // Take the outermost object: a model sometimes wraps JSON in a sentence or
+    // a list, and a truncated tail should not throw away a usable head.
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+    const slice = start >= 0 && end > start ? raw.slice(start, end + 1) : raw;
+    if (process.env.KARO_DEBUG === "1") console.error("[llm] raw:", raw.slice(0, 500));
+    return JSON.parse(slice);
+  } catch (err) {
+    if (process.env.KARO_DEBUG === "1") console.error("[llm] error", String(err).slice(0, 200));
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}

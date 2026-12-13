@@ -109,6 +109,19 @@ export class SocketRemotePage implements RemotePage {
     return this.exec<T>("eval", { expr: expression });
   }
 
+  async press(key: string): Promise<void> {
+    await this.exec("press", { key });
+  }
+
+  async waitForEval(expression: string, timeoutMs: number): Promise<boolean> {
+    try {
+      await this.exec("waitForEval", { expr: expression }, timeoutMs);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async wait(ms: number): Promise<void> {
     await this.exec("sleep", { ms }, ms + 5_000);
   }
