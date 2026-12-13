@@ -9,7 +9,8 @@ Built for the Scaler x Wispr Flow "India Runs on Voice" finale, 13 December 2026
 
 ```
 npm install
-npm start          # opens http://localhost:5173 and a real Chrome window
+./start.sh         # at the event: runs the engine and restarts it if it dies
+npm start          # or just once, with a real Chrome window
 npm test           # 19 tests, no network needed
 npm run smoke      # headless end to end against the local biller
 ```
