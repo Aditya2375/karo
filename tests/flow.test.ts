@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, execSync, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import WebSocket from "ws";
 
-const PORT = 5199;
+const PORT = 5300 + Math.floor(Math.random() * 200);
 
 async function boot(): Promise<ChildProcess> {
   const child = spawn("./node_modules/.bin/tsx", ["src/server.ts"], {
@@ -57,11 +57,14 @@ function waitFor(ws: WebSocket, types: string[], ms = 60_000): Promise<{ seen: a
 }
 
 function stop(child: ChildProcess): void {
+  // Kill the server's own children first, then the wrapper. Killing the whole
+  // process group would take the test runner with it when spawn is not detached.
   try {
-    process.kill(-child.pid!, "SIGKILL");
+    execSync(`pkill -P ${child.pid} || true`);
   } catch {
-    child.kill("SIGKILL");
+    /* nothing to kill */
   }
+  child.kill("SIGKILL");
 }
 
 test("bill payment only completes after an explicit yes", async () => {

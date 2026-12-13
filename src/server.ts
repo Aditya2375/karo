@@ -6,7 +6,7 @@ import { llmEnabled } from "./llm.js";
 
 loadEnv();
 
-const port = Number(process.env.PORT ?? 5173);
+const port = Number(process.env.PORT ?? 8787);
 const headless = process.env.KARO_HEADLESS === "1";
 const profile = loadProfile();
 

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-IN" data-phase="idle">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Karo — speak the task, watch it happen</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0a09'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ff4d23' stroke-width='1.6'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="shell top-inner">
+        <p class="mark">Karo<span class="mark-tail">voice &rarr; chrome</span></p>
+        <p class="top-status" id="top-status" data-status="connecting">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="top-status-text">reaching the engine</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="banner" id="banner" role="status" hidden>
+      <div class="shell banner-inner">
+        <p id="banner-text"></p>
+        <button class="link-btn" id="banner-action" type="button">Retry now</button>
+      </div>
+    </div>
+
+    <main class="shell page">
+      <section class="hero">
+        <button id="mic" class="mic" type="button" aria-pressed="false" aria-describedby="mic-hint">
+          <span class="mic-ring" aria-hidden="true"></span>
+          <span class="standby" id="standby" aria-hidden="true"></span>
+          <span class="bars" id="bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </button>
+
+        <p class="mic-state" id="mic-state" role="status">Ready</p>
+        <section class="summary" id="summary" hidden aria-live="polite">
+          <p class="kicker">What happened</p>
+          <p class="summary-text" id="summary-text"></p>
+          <button class="link-btn" id="summary-again" type="button">run another task</button>
+        </section>
+
+        <p class="mic-hint" id="mic-hint">
+          Press space or click the circle. Speak in Hindi, English, or both.
+        </p>
+
+        <section class="alert" id="alert" hidden aria-live="polite">
+          <p class="alert-code" id="alert-code"></p>
+          <p class="alert-text" id="alert-text"></p>
+          <button class="btn btn-ghost" id="alert-again" type="button">Run it again</button>
+        </section>
+        <button class="link-btn type-toggle" id="type-toggle" type="button">or type the task</button>
+
+        <div class="typed" id="typed" hidden>
+          <label class="sr-only" for="typed-input">Task</label>
+          <input
+            id="typed-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Type it here, or dictate into this box with Flow"
+          />
+          <button id="typed-run" class="btn btn-primary" type="button">Run</button>
+          <button id="typed-close" class="btn btn-ghost" type="button">Close</button>
+        </div>
+
+        <div class="perm" id="perm" hidden>
+          <p class="perm-title"></p>
+          <p class="perm-body"></p>
+          <div class="perm-actions">
+            <button class="btn btn-ghost" id="perm-retry" type="button">Try the mic again</button>
+            <button class="btn btn-ghost" id="perm-type" type="button">Type it instead</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="panes">
+        <section class="pane heard" aria-labelledby="heard-title">
+          <div class="pane-head">
+            <h2 class="kicker" id="heard-title">Heard</h2>
+          </div>
+          <div class="heard-body" id="heard-lines" aria-live="polite" aria-relevant="text"></div>
+          <p class="empty" id="heard-empty">
+            Nothing yet. Words appear here while you speak, not after you stop.
+          </p>
+        </section>
+
+        <section class="pane steps" aria-labelledby="steps-title">
+          <div class="pane-head">
+            <h2 class="kicker" id="steps-title">Steps</h2>
+            <p class="pane-meta" id="steps-count"></p>
+          </div>
+          <ol class="steps-list" id="steps-list" role="log" aria-live="polite"></ol>
+          <p class="empty" id="steps-empty">
+            No steps yet. Each one shows up when it starts and only gets a mark when its check passes.
+          </p>
+        </section>
+      </div>
+
+    </main>
+
+    <footer class="foot">
+      <div class="shell foot-inner">
+        <p>
+          Read-only by design: Karo reads pages and fills forms, then stops at the gate before
+          anything is paid, booked or sent. A step is marked done only when its check passes on the
+          page; a check that fails is shown as failed, with what the page actually said.
+        </p>
+      </div>
+    </footer>
+
+    <div class="gate-layer" id="gate-layer" hidden>
+      <div
+        class="gate"
+        id="gate"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-title"
+        aria-describedby="gate-facts"
+        tabindex="-1"
+      >
+        <div class="gate-head">
+          <p class="kicker gate-kicker" id="gate-kicker">Holding at the gate</p>
+          <p class="gate-expiry" id="gate-expiry"></p>
+        </div>
+        <h2 class="gate-title" id="gate-title"></h2>
+        <p class="gate-amount" id="gate-amount" hidden>
+          <span class="gate-amount-value" id="gate-amount-value"></span>
+          <span class="gate-amount-note" id="gate-amount-note"></span>
+        </p>
+        <dl class="gate-facts" id="gate-facts"></dl>
+        <p class="gate-status" id="gate-status" role="status"></p>
+        <div class="gate-actions">
+          <button class="btn btn-ghost" id="gate-cancel" type="button">No, stop</button>
+          <button class="btn btn-primary" id="gate-confirm" type="button">Yes</button>
+        </div>
+        <p class="gate-keys">&#8592; &#8594; choose &middot; Enter confirm &middot; Esc stop</p>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

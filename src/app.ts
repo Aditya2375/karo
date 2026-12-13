@@ -9,6 +9,7 @@ import type { Agent } from "./agent.js";
 import { llmEnabled } from "./llm.js";
 import type { Profile } from "./config.js";
 import type { Event } from "./types.js";
+import { Protocol } from "./protocol.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -69,10 +70,20 @@ export function buildApp(agent: Agent, profile: Profile): express.Express {
 export function attachSocket(server: Server, agent: Agent): WebSocketServer {
   const wss = new WebSocketServer({ server, path: "/ws" });
   wss.on("connection", (socket: WebSocket) => {
+    const protocol = new Protocol((frame) => {
+      if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(frame));
+    });
+    // Emit the page frames and, while the older scripts and tests still speak
+    // the internal vocabulary, the internal event too. The page ignores any
+    // type it does not know, so this is safe on the wire.
     const emit = (event: Event) => {
+      protocol.emit(event);
       if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(event));
     };
-    emit({ type: "step", label: "Karo ready hai", status: "done", detail: llmEnabled() ? "planner: model" : "planner: rules" });
+    protocol.hello();
+    if (llmEnabled()) {
+      protocol.emit({ type: "step", label: "Planner", status: "done", detail: "model" });
+    }
 
     socket.on("message", async (raw) => {
       let msg: { type?: string; text?: string; decision?: string };
@@ -81,21 +92,30 @@ export function attachSocket(server: Server, agent: Agent): WebSocketServer {
       } catch {
         return;
       }
-      if (msg.type === "say" && msg.text) {
+      // The page contract: task.submit, gate.decision, cancel. The older
+      // say / confirm / stop frames still work so scripts and tests keep running.
+      if ((msg.type === "task.submit" || msg.type === "say") && msg.text) {
         if (agent.gate.waiting) {
           if (await agent.answer(msg.text)) return;
           emit({ type: "step", label: "Confirm chahiye", status: "warn", detail: "haan ya nahi bolen" });
           return;
         }
+        protocol.beginTask(msg.text);
         await agent.handle(msg.text, emit);
         return;
       }
-      if (msg.type === "confirm" && (msg.decision === "yes" || msg.decision === "no")) {
-        if (!agent.click(msg.decision)) emit({ type: "step", label: "Koi confirm pending nahi", status: "warn" });
+      if (msg.type === "gate.decision") {
+        const decision = msg.decision === "confirmed" || msg.decision === "yes" ? "yes" : "no";
+        if (agent.click(decision)) protocol.gateClosed(msg.decision === "confirmed" ? "confirmed" : "cancelled");
         return;
       }
-      if (msg.type === "stop") {
+      if (msg.type === "confirm" && (msg.decision === "yes" || msg.decision === "no")) {
+        if (agent.click(msg.decision)) protocol.gateClosed(msg.decision === "yes" ? "confirmed" : "cancelled");
+        return;
+      }
+      if (msg.type === "cancel" || msg.type === "stop") {
         agent.stop();
+        protocol.gateClosed("cancelled");
         emit({ type: "step", label: "Roka gaya", status: "warn" });
       }
     });
