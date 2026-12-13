@@ -57,6 +57,17 @@ mic -> speech -> planner -> task library -> Playwright -> real Chrome
 The front end talks to the engine over one WebSocket. The message contract is in
 [CONTRACT.md](CONTRACT.md).
 
+## Two drivers, one task library
+
+The adapters talk to a nine-call page interface, not to Playwright. That is what lets the same
+PNR, train and bill tasks run either in a Chrome window the engine launched, or in the tab the
+person already has open, through the browser extension (`extension/`). The switch is one line in
+the agent; the adapters, the verification and the gate do not change.
+
+Measured on the same task, same machine: 598 ms median through the local driver, 1008 ms median
+through the extension's socket. The difference is the round trip per step, and it is reported as
+its own number rather than folded into the local one.
+
 ## Why voice
 
 Translation solves reading. Nothing solves completing. A Google-translated bill page still asks

@@ -33,6 +33,11 @@ export function llmEnabled(): boolean {
  */
 export async function plan(raw: string): Promise<Plan> {
   const fallback = planFromRules(raw);
+
+  // Fast path. When the rules already know the shape of the job, no model call
+  // is made at all: the three built-in tasks never pay model latency, because
+  // a rule that is already right cannot be improved by asking a model.
+  if (fallback.intent !== "unknown") return fallback;
   if (!llmEnabled()) return fallback;
 
   const { base, model, key } = config();
