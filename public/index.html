@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Karo</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">क</span><span class="name">Karo</span></div>
+  <p class="tag">bolo, ho jayega</p>
+  <div class="status"><span class="dot" id="dot"></span><span id="conn">connecting</span></div>
+</header>
+
+<main class="grid">
+  <section class="panel talk">
+    <div class="mic-wrap">
+      <button id="mic" class="mic" aria-label="Speak">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+          <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15Z" fill="currentColor"/>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="rings" id="rings"><i></i><i></i><i></i></div>
+    </div>
+    <p class="state" id="state">Mic dabaiye aur boliye</p>
+    <p class="live" id="live"></p>
+
+    <div class="examples">
+      <button class="chip" data-say="PNR check kar do, 4658384611">PNR check kar do</button>
+      <button class="chip" data-say="bijli ka bill bhar do, 840 rupaye">bijli ka bill bhar do</button>
+      <button class="chip" data-say="12951 train kahan hai">train kahan hai</button>
+    </div>
+
+    <form class="fallback" id="typeform">
+      <input id="typed" placeholder="ya yahan type karein (fallback)" autocomplete="off" />
+      <button type="submit">bhejo</button>
+    </form>
+  </section>
+
+  <section class="panel log">
+    <div class="log-head">
+      <h2>Agent</h2>
+      <span id="planner">planner</span>
+    </div>
+    <ol id="steps" class="steps"></ol>
+  </section>
+</main>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-body">
+    <p class="gate-kicker">Confirm chahiye</p>
+    <p class="gate-text" id="gate-text"></p>
+    <p class="gate-note">Yeh step wapas nahi hoga. "Haan" bolen ya button dabaiye.</p>
+  </div>
+  <div class="gate-actions">
+    <button id="yes" class="yes">Haan, kar do</button>
+    <button id="no" class="no">Nahi</button>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

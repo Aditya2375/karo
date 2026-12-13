@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+data/payments.log
+data/*.log
+*.png

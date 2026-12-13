@@ -1,0 +1,28 @@
+{
+  "name": "karo",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Karo - speak a task in Hinglish, a real browser does it.",
+  "license": "MIT",
+  "author": "Aditya Kulkarni",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "smoke": "KARO_HEADLESS=1 tsx scripts/smoke.ts",
+    "test:live": "node --import tsx --test --test-timeout=120000 tests/pnr.live.test.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "playwright-core": "^1.56.1",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

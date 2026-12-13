@@ -1,0 +1,199 @@
+IRCTC Tickets
+PNR Status
+Train Running Status
+Train Schedule
+MORE
+12951 Train running status | Spot your train | Live train status
+Check Live Status
+
+SELECT JOURNEY STATION
+Mumbai Central
+Borivali
+Surat
+Vadodara Jn
+Ratlam Jn
+Nagda Jn
+Kota Jn
+New Delhi
+SELECT JOURNEY DATE
+3 days ago 10 Dec 2026
+2 days ago 11 Dec 2026
+Yesterday 12 Dec 2026
+Today 13 Dec 2026
+Tomorrow 14 Dec 2026
+Free Cancellation
+Instant Refund
+Book Tickets
+Yet to start from Mumbai Central
+Last Updated: 12 Dec 2026 00:05, (Disclaimer: This train running information is not affiliated with or endorsed by Indian Railways or IRCTC.)
+Station
+Date
+Arrives
+Departs
+Late
+Mumbai Central
+Day 1 13-Dec
+17:00
+Right Time
+Borivali
+Day 1 13-Dec
+17:20
+17:22
+Right Time
+Surat
+Day 1 13-Dec
+19:43
+19:48
+Right Time
+Vadodara Jn
+Day 1 13-Dec
+21:06
+21:16
+Right Time
+Ratlam Jn
+Day 2 14-Dec
+00:25
+00:28
+Right Time
+Nagda Jn
+Day 2 14-Dec
+01:08
+01:10
+Right Time
+Kota Jn
+Day 2 14-Dec
+03:15
+03:20
+Right Time
+New Delhi
+Day 2 14-Dec
+08:32
+Right Time
+Disclaimer:
+This train running information is not affiliated with or endorsed by Indian Railways or IRCTC.
+Check 12951 Train Seat Availability
+Check 12951 Train Schedule
+12951 Ndls Tejas Raj Running Status
+
+Stay updated on 12951 Ndls Tejas Raj running status live! The 12951 train operates from Mumbai Central(Mumbai Central) to New Delhi(New Delhi), travelling through a total of 7 stations. It has a total of 7 halts along the route.
+
+The 12951 Ndls Tejas Raj departs from Mumbai Central at 17:00, and reaches New Delhi at 08:32, covering a distance of 1384 km. You can easily check train running status, get important updates and book Mumbai Central to New Delhi train tickets with ConfirmTkt.
+
+FAQs
+Q. How can I check the current location of the 12951 Ndls Tejas Raj?
+A. You can find the Ndls Tejas Raj live status 12951 by tracking its running status on our website. Stay updated with real-time notifications on your mobile using the ConfirmTkt app.
+Q. How often is the 12951 Ndls Tejas Raj live running status updated?
+A. The live running status of the 12951 Ndls Tejas Raj is updated every minute, ensuring accurate and current information.
+Q. How to track a Ndls Tejas Raj train?
+A. You can track the 12951 train status in real time by simply entering the train number/ train name on Running Status and clicking 'Search' using ConfirmTkt.
+Q. What are the first and last stoppages for the Ndls Tejas Raj 12951 train?
+A. The first and last stoppages for the Ndls Tejas Raj 12951 train are Mumbai Central(Mumbai Central) and New Delhi(New Delhi), respectively.
+Enhance Your Train Journey with ConfirmTkt
+Enjoy Meals on Train	Get delicious food delivered straight to your seat. Order food on train hassle-free.
+Link Your Aadhaar	Get priority booking during the Advanced Reservation Period with IRCTC Aadhaar Link
+Alternate Travel Plan	Get up to 3X Refund with Alternate Travel Plan , if your train seat remains waitlisted.
+Top Train Routes
+
+Trains to Bengaluru
+
+Via: Chennai , Mysore , Hyderabad , New Delhi
+
+Trains to New Delhi
+
+Via: Patna , Varanasi , Mumbai , Lucknow
+
+Trains to Goa
+
+Via: Mumbai , New Delhi , Bengaluru , Pune
+
+Trains to Hyderabad
+
+Via: New Delhi , Mumbai , Chennai , Bengaluru
+
+Trains to Mumbai
+
+Via: New Delhi , Pune , Ahmedabad , Surat
+
+Trains to Mysore
+
+Via: Bengaluru , Chennai , Hyderabad , Dharwad
+
+Trains to Chennai
+
+Via: Bengaluru , Coimbatore , Madurai , Salem
+
+Trains to Pune
+
+Via: Mumbai , New Delhi , Solapur , Nagpur
+
+Trains to Coimbatore
+
+Via: Chennai , Bengaluru , Salem , Ernakulam
+
+Explore more with ConfirmTkt
+
+IRCTC
+Tickets
+
+PNR
+Status
+
+Running
+Status
+
+Train
+Schedule
+
+Plan Metro Travel with ConfirmTkt
+Delhi Metro
+Delhi Metro Booking
+Delhi Metro Route Map
+Mumbai Metro
+Mumbai Metro Booking
+Mumbai Metro Route Map
+Bengaluru Metro
+Bengaluru Metro Booking
+Bengaluru Metro Route Map
+
+Confirmtkt.com is official partner of IRCTC to book IRCTC train tickets and Railway train enquiry
+
+Book
+
+IRCTC Tickets
+Flights
+Hotels
+Order Food on Train
+
+Features
+
+PNR Status
+Train Running Status
+Train Schedule
+IRCTC Aadhaar Link
+
+About ConfirmTkt
+
+Contact Us
+Media Kit
+Alliances
+
+Partners
+
+ixigo
+abhibus
+
+Legal
+
+Privacy Policy
+Terms & Conditions
+Alternate Travel Plan
+
+Apps
+
+Confirmtkt
+ixigo
+abhibus
+
+Follow us
+
+© Copyright @ Le Travenues Technology Ltd. All Rights Reserved.

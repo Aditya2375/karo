@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BESCOM - Quick Pay</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: #eef2f6; color: #16202b; }
+  header { background: #123a63; color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 38px; height: 38px; border-radius: 8px; background: #f5b301; color: #123a63; font-weight: 800; display: grid; place-items: center; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  header span { font-size: 12px; opacity: .75; margin-left: auto; }
+  main { max-width: 720px; margin: 34px auto; padding: 0 18px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,32,48,.12); padding: 26px 28px; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  p.hint { color: #5a6b7c; font-size: 13px; margin: 0 0 22px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #33475b; }
+  input { width: 100%; padding: 11px 13px; font-size: 15px; border: 1px solid #c7d3de; border-radius: 8px; background: #fff; }
+  input:focus { outline: 2px solid #1f6feb; outline-offset: 1px; }
+  button { margin-top: 16px; padding: 11px 20px; font-size: 15px; font-weight: 600; border: 0; border-radius: 8px; background: #1f6feb; color: #fff; cursor: pointer; }
+  button.secondary { background: #e6edf5; color: #123a63; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  #bill-details, #receipt { margin-top: 24px; border-top: 1px solid #e3eaf1; padding-top: 20px; }
+  .row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; }
+  .row b { font-variant-numeric: tabular-nums; }
+  .amount { font-size: 30px; font-weight: 700; letter-spacing: -.5px; }
+  .warn { color: #b42318; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .ok { color: #067647; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">B</div>
+  <h1>BESCOM &middot; Quick Pay</h1>
+  <span>Demo biller &middot; local</span>
+</header>
+<main>
+  <div class="card">
+    <h2>Pay your electricity bill</h2>
+    <p class="hint">Enter your account number to fetch the current bill.</p>
+    <label for="account">Account number</label>
+    <input id="account" autocomplete="off" placeholder="12 digit account number" />
+    <button id="fetch" class="secondary">Get bill</button>
+
+    <div id="bill-details" hidden>
+      <div class="row"><span>Consumer</span><b>ADITYA KULKARNI</b></div>
+      <div class="row"><span>Bill number</span><b id="bill-no">&mdash;</b></div>
+      <div class="row"><span>Due date</span><b id="due-date">&mdash;</b></div>
+      <div class="row"><span>Amount payable</span><b class="amount" id="due">&mdash;</b></div>
+
+      <label for="amount" style="margin-top:20px">Amount to pay (&#8377;)</label>
+      <input id="amount" inputmode="numeric" autocomplete="off" />
+      <button id="pay">Pay now</button>
+      <p class="warn" id="warn"></p>
+    </div>
+
+    <div id="receipt" hidden>
+      <p class="ok">Payment successful</p>
+      <div class="row"><span>Receipt</span><b id="receipt-no">&mdash;</b></div>
+      <div class="row"><span>Paid</span><b id="receipt-amt">&mdash;</b></div>
+    </div>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $("fetch").addEventListener("click", async () => {
+    const account = $("account").value.trim();
+    const res = await fetch("/api/bill?account=" + encodeURIComponent(account));
+    if (!res.ok) { $("warn").textContent = "Account not found."; $("bill-details").hidden = true; return; }
+    const bill = await res.json();
+    $("due").textContent = "\u20B9" + bill.due;
+    $("bill-no").textContent = bill.billNo;
+    $("due-date").textContent = bill.dueDate;
+    $("amount").value = "";
+    $("warn").textContent = "";
+    $("receipt").hidden = true;
+    $("bill-details").hidden = false;
+  });
+  $("pay").addEventListener("click", async () => {
+    const amount = Number($("amount").value.replace(/[^\d.]/g, ""));
+    if (!amount) { $("warn").textContent = "Enter an amount."; return; }
+    $("pay").disabled = true;
+    const res = await fetch("/mock/pay", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-karo-confirm-token": window.__karoToken || "" },
+      body: JSON.stringify({ account: $("account").value.trim(), amount }),
+    });
+    $("pay").disabled = false;
+    const data = await res.json();
+    if (!res.ok) { $("warn").textContent = data.error || "Payment failed."; return; }
+    $("warn").textContent = "";
+    $("receipt-no").textContent = data.receipt;
+    $("receipt-amt").textContent = "\u20B9" + data.amount;
+    $("receipt").hidden = false;
+  });
+</script>
+</body>
+</html>

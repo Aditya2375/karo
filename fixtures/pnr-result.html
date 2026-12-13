@@ -1,0 +1,816 @@
+<!DOCTYPE html><html lang="en"><head><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-QEKTB6MZCZ&amp;cx=c&amp;gtm=4e6c91"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-MD3NHHT&amp;gtm_auth=&amp;gtm_preview=&amp;gtm_cookies_win=x"></script><script>
+      (function(w,d,s,l,i){w[l]=w[l]||[];
+        w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js', });
+        var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+        j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl+'&gtm_auth=&gtm_preview=&gtm_cookies_win=x';
+        f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer','GTM-MD3NHHT');</script>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="https://www.confirmtkt.com/favicon.ico">
+    <meta name="theme-color" content="#fff">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Train Ticket booking Online with confirmation prediction, get confirm train ticket with train seat availability,train fare,tatkal quota and vikalp trains,alternates">
+    <link rel="canonical" href="https://www.confirmtkt.com">
+    <title>
+      Confirm Ticket - Train Ticket booking Online | Train seat availability
+    </title>
+    <meta name="keywords" content="Confirm Ticket, irctc tickets,Train tickets,train seat">
+
+    <link rel="preconnect" href="https://cdn.confirmtkt.com" crossorigin="">
+    <link rel="dns-prefetch" href="https://cdn.confirmtkt.com">
+
+    <!-- Firebase remote config host; crossorigin matches the SDK's fetch -->
+    <link rel="preconnect" href="https://firebaseremoteconfig.googleapis.com" crossorigin="">
+    <link rel="dns-prefetch" href="https://firebaseinstallations.googleapis.com">
+
+    <link rel="preload" href="https://cdn.confirmtkt.com/fonts/ixisans/ixi_regular.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="preload" href="https://cdn.confirmtkt.com/fonts/ixisans/ixi_medium.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="preload" href="https://cdn.confirmtkt.com/fonts/ixisans/ixi_bold.woff2" as="font" type="font/woff2" crossorigin="">
+
+    <style>
+      @font-face {
+        font-family: 'ixi-sans';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src:
+          url('https://cdn.confirmtkt.com/fonts/ixisans/ixi_regular.woff2')
+            format('woff2'),
+          url('https://cdn.confirmtkt.com/fonts/ixisans/ixi_regular.woff')
+            format('woff');
+      }
+
+      @font-face {
+        font-family: 'ixi-sans';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src:
+          url('https://cdn.confirmtkt.com/fonts/ixisans/ixi_medium.woff2')
+            format('woff2'),
+          url('https://cdn.confirmtkt.com/fonts/ixisans/ixi_medium.woff')
+            format('woff');
+      }
+
+      @font-face {
+        font-family: 'ixi-sans';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src:
+          url('https://cdn.confirmtkt.com/fonts/ixisans/ixi_bold.woff2')
+            format('woff2'),
+          url('https://cdn.confirmtkt.com/fonts/ixisans/ixi_bold.woff')
+            format('woff');
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      #splash-screen {
+        font-family: 'ixi-sans', sans-serif;
+        position: fixed;
+        background: #42a047;
+        width: 100%;
+        height: 100vh;
+        color: #fff;
+        padding-top: clamp(20%, 30%, 300px);
+        text-align: center;
+      }
+
+      .splash-content {
+        font-weight: 500;
+      }
+
+      .description {
+        position: fixed;
+        bottom: 80px;
+        font-size: 16px;
+        text-align: center;
+        left: 0;
+        right: 0;
+      }
+
+      .loader {
+        position: relative;
+        width: 50px;
+        height: 50px;
+        margin-bottom: 10px;
+        border: 5px solid #fff;
+        border-bottom-color: transparent;
+        border-radius: 50%;
+        display: inline-block;
+        box-sizing: border-box;
+        animation: rotation 1s linear infinite;
+      }
+
+      @keyframes rotation {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loader-new {
+        transition-property: all;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms;
+        stroke: #42a047;
+        animation: spin 1s linear infinite;
+        transform-origin: center;
+      }
+    </style>
+    <script type="module" crossorigin="" src="/rbooking/assets/index-BYMEouUd.js"></script>
+    <link rel="modulepreload" crossorigin="" href="/rbooking/assets/vendor-D7L7TJIz.js">
+    <link rel="modulepreload" crossorigin="" href="/rbooking/assets/vendor-redux-DTgmXY5-.js">
+    <link rel="modulepreload" crossorigin="" href="/rbooking/assets/vendor-react-CQwsiJ1C.js">
+    <link rel="modulepreload" crossorigin="" href="/rbooking/assets/vendor-iui-TaXbc7gr.js">
+    <link rel="stylesheet" crossorigin="" href="/rbooking/assets/index-BnhvFc6G.css">
+  <style type="text/css">.react-calendar {
+  width: 350px;
+  max-width: 100%;
+  background: white;
+  border: 1px solid #a0a096;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.125em;
+}
+.react-calendar--doubleView {
+  width: 700px;
+}
+.react-calendar--doubleView .react-calendar__viewContainer {
+  display: flex;
+  margin: -0.5em;
+}
+.react-calendar--doubleView .react-calendar__viewContainer > * {
+  width: 50%;
+  margin: 0.5em;
+}
+.react-calendar,
+.react-calendar *,
+.react-calendar *:before,
+.react-calendar *:after {
+  box-sizing: border-box;
+}
+.react-calendar button {
+  margin: 0;
+  border: 0;
+  outline: none;
+}
+.react-calendar button:enabled:hover {
+  cursor: pointer;
+}
+.react-calendar__navigation {
+  display: flex;
+  height: 44px;
+  margin-bottom: 1em;
+}
+.react-calendar__navigation button {
+  min-width: 44px;
+  background: none;
+}
+.react-calendar__navigation button:disabled {
+  background-color: #f0f0f0;
+}
+.react-calendar__navigation button:enabled:hover,
+.react-calendar__navigation button:enabled:focus {
+  background-color: #e6e6e6;
+}
+.react-calendar__month-view__weekdays {
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 0.75em;
+}
+.react-calendar__month-view__weekdays__weekday {
+  padding: 0.5em;
+}
+.react-calendar__month-view__weekNumbers .react-calendar__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75em;
+  font-weight: bold;
+}
+.react-calendar__month-view__days__day--weekend {
+  color: #d10000;
+}
+.react-calendar__month-view__days__day--neighboringMonth {
+  color: #757575;
+}
+.react-calendar__year-view .react-calendar__tile,
+.react-calendar__decade-view .react-calendar__tile,
+.react-calendar__century-view .react-calendar__tile {
+  padding: 2em 0.5em;
+}
+.react-calendar__tile {
+  max-width: 100%;
+  padding: 10px 6.6667px;
+  background: none;
+  text-align: center;
+  line-height: 16px;
+}
+.react-calendar__tile:disabled {
+  background-color: #f0f0f0;
+}
+.react-calendar__tile:enabled:hover,
+.react-calendar__tile:enabled:focus {
+  background-color: #e6e6e6;
+}
+.react-calendar__tile--now {
+  background: #ffff76;
+}
+.react-calendar__tile--now:enabled:hover,
+.react-calendar__tile--now:enabled:focus {
+  background: #ffffa9;
+}
+.react-calendar__tile--hasActive {
+  background: #76baff;
+}
+.react-calendar__tile--hasActive:enabled:hover,
+.react-calendar__tile--hasActive:enabled:focus {
+  background: #a9d4ff;
+}
+.react-calendar__tile--active {
+  background: #006edc;
+  color: white;
+}
+.react-calendar__tile--active:enabled:hover,
+.react-calendar__tile--active:enabled:focus {
+  background: #1087ff;
+}
+.react-calendar--selectRange .react-calendar__tile--hover {
+  background-color: #e6e6e6;
+}
+.react-calendar .month-view--heading {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #000;
+  font-size: 18px;
+}
+.react-calendar {
+  width: 100%;
+  border-width: 0px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-primary) / var(--tw-bg-opacity));
+  font-family: ixi-type, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-secondary) / var(--tw-text-opacity));
+}
+.react-calendar__navigation button {
+  background: none;
+  font-size: 18px;
+  line-height: 1.4;
+  margin-top: 0.5rem;
+  display: flex;
+  min-width: 44px;
+  justify-content: space-around;
+  gap: 9rem;
+  text-align: center;
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-primary) / var(--tw-text-opacity));
+}
+.react-calendar__navigation button:enabled:hover,
+.react-calendar__navigation button:enabled:focus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-primary) / var(--tw-bg-opacity));
+}
+.react-calendar__navigation button[disabled] {
+  background-color: none;
+}
+abbr[title] {
+  text-decoration: none;
+}
+.react-calendar__month-view__days__day--weekend {
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-primary) / var(--tw-text-opacity));
+}
+.react-calendar__tile {
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-primary) / var(--tw-text-opacity));
+}
+.react-calendar__tile:enabled:hover,
+.react-calendar__tile:enabled:focus {
+  border-radius: 10px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-selection-subtle) / var(--tw-bg-opacity));
+}
+.react-calendar__tile--now {
+  background-color: transparent;
+}
+.react-calendar__tile--hasActive:enabled:hover,
+.react-calendar__tile--hasActive:enabled:focus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-selection-subtle) / var(--tw-bg-opacity));
+}
+.react-calendar__tile--active {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-selection-solid) / var(--tw-bg-opacity));
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-selection-solid) / var(--tw-text-opacity));
+}
+.react-calendar__tile--active:enabled:hover,
+.react-calendar__tile--active:enabled:focus {
+  --tw-bg-opacity: 1 !important;
+  background-color: rgb(var(--bg-selection-solid) / var(--tw-bg-opacity)) !important;
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-selection-solid) / var(--tw-text-opacity));
+}
+.react-calendar--selectRange .react-calendar__tile--hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-selection-subtle) / var(--tw-bg-opacity));
+}
+.react-calendar__tile--range {
+  border-radius: 0px;
+  --tw-bg-opacity: 1 !important;
+  background-color: rgb(var(--bg-selection-moderate) / var(--tw-bg-opacity)) !important;
+  --tw-text-opacity: 1;
+  color: rgb(29 38 60 / var(--tw-text-opacity));
+}
+.react-calendar__tile--rangeStart {
+  border-radius: 10px;
+  --tw-bg-opacity: 1 !important;
+  background-color: rgb(var(--bg-selection-solid) / var(--tw-bg-opacity)) !important;
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-selection-solid) / var(--tw-text-opacity));
+}
+.react-calendar__tile--rangeStart:has(+ .react-calendar__tile--range):not(:nth-child(7n)) {
+  box-shadow: 10px 0px 0px #e5f0fc;
+}
+.react-calendar__tile--rangeEnd {
+  border-radius: 10px;
+  --tw-bg-opacity: 1 !important;
+  background-color: rgb(var(--bg-selection-solid) / var(--tw-bg-opacity)) !important;
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-selection-solid) / var(--tw-text-opacity));
+}
+.react-calendar__tile--range:has(+ .react-calendar__tile--rangeEnd):not(:nth-child(7n)) {
+  box-shadow: 10px 0px 0px 0px #e5f0fc;
+}
+.react-calendar__tile:disabled {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--bg-primary) / var(--tw-bg-opacity));
+  --tw-text-opacity: 1;
+  color: rgb(var(--text-disabled) / var(--tw-text-opacity));
+}
+.react-calendar__navigation__label__divider {
+  display: none;
+}
+.react-calendar__month-view__weekdays__weekday {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+.react-calendar__month-view__days__day--neighboringMonth {
+  visibility: hidden;
+}
+.react-calendar__navigation button:disabled {
+  background-color: transparent;
+}
+.react-calendar--doubleView .react-calendar__viewContainer {
+  gap: 2rem;
+}
+.react-calendar__tile {
+  font-size: 16px;
+  line-height: 1.4;
+  margin-top: 5px !important;
+  margin-bottom: 5px !important;
+  min-height: 46px;
+  padding: 0px;
+}
+.react-calendar--scrollMonthView {
+  padding-top: 55px;
+}
+.react-calendar--scrollMonthView .react-calendar__viewContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  position: relative;
+}
+.react-calendar--scrollMonthView .react-calendar__month-view__weekdays__weekday {
+  /* we don't show weekdays for each month */
+  display: none;
+}
+.react-calendar--scrollMonthView .react-calendar__viewContainer > *:first-of-type .react-calendar__month-view__weekdays {
+  margin-top: -100px;
+  border-bottom-width: 1px;
+  --tw-border-opacity: 1;
+  border-bottom-color: rgb(var(--border-disabled) / var(--tw-border-opacity));
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.react-calendar--scrollMonthView .react-calendar__viewContainer > *:first-of-type .react-calendar__month-view__weekdays__weekday{
+  display: block;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.react-calendar--scrollMonthView .react-calendar__viewContainer > *:first-of-type .react-calendar__month-view__days {
+  margin-top: 60px;
+}
+.react-calendar .month-view--heading {
+  font-size: 18px;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}</style><style type="text/css">  /* Removing the default appearance */
+  .thumb,
+  .thumb::-webkit-slider-thumb {
+    -webkit-appearance: none;
+  }
+  .thumb {
+    pointer-events: none;
+  }
+  /* For Chrome browsers */
+  .thumb::-webkit-slider-thumb {
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255 / var(--tw-bg-opacity));
+    border: none;
+    border-radius: 50%;
+    --tw-text-opacity: 1;
+    color: rgb(var(--text-selection) / var(--tw-text-opacity));
+    box-shadow: 0 0 1px 2px currentColor;
+    cursor: pointer;
+    height: 24px;
+    width: 24px;
+    margin-top: 4px;
+    pointer-events: all;
+    position: relative;
+}
+  /* For Firefox browsers */
+  .thumb::-moz-range-thumb {
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255 / var(--tw-bg-opacity));
+    border: none;
+    border-radius: 50%;
+    --tw-text-opacity: 1;
+    color: rgb(var(--text-selection) / var(--tw-text-opacity));
+    box-shadow: 0 0 1px 2px currentColor;
+    cursor: pointer;
+    height: 24px;
+    width: 24px;
+    margin-top: 4px;
+    pointer-events: all;
+    position: relative;
+}</style><style type="text/css">/* for the vertical direction */
+.vertical.timeline-item .vertical.timeline-middle.alternate,
+.vertical.timeline-item .vertical.timeline-middle.alternate-reverse {
+    grid-column-start: 2;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']:has(.vertical.timeline-item .timeline-iui-opp-content)
+  .vertical.timeline-item {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr
+}
+[data-iui-name='Timeline']:has(.vertical.timeline-item .timeline-iui-opp-content)
+  .vertical.timeline-item
+  .timeline-middle {
+    grid-column-start: 2;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']:has(.vertical.timeline-item .timeline-iui-opp-content)
+  .vertical.timeline-item
+  .timeline-iui-content.start {
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']:has(.vertical.timeline-item .timeline-iui-opp-content)
+  .vertical.timeline-item
+  .timeline-iui-opp-content.start {
+    grid-column-start: 3;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']:has(.vertical.timeline-item .timeline-iui-opp-content)
+  .vertical.timeline-item
+  .timeline-iui-content.end {
+    grid-column-start: 3;
+    grid-row-start: 1;
+    align-items: flex-start;
+    justify-self: start
+}
+[data-iui-name='Timeline']:has(.vertical.timeline-item .timeline-iui-opp-content)
+  .vertical.timeline-item
+  .timeline-iui-opp-content.end {
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']
+  .vertical.timeline-item:nth-of-type(odd)
+  .timeline-iui-content.alternate {
+    grid-column-start: 1;
+    grid-row-start: 1;
+    align-items: flex-end
+}
+[data-iui-name='Timeline']
+  .vertical.timeline-item:nth-of-type(even)
+  .timeline-iui-content.alternate {
+    grid-column-start: 3;
+    grid-row-start: 1;
+    align-items: flex-start
+}
+[data-iui-name='Timeline']
+  .vertical.timeline-item:nth-of-type(odd)
+  .timeline-iui-opp-content.alternate {
+    grid-column-start: 3;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']
+  .vertical.timeline-item:nth-of-type(even)
+  .timeline-iui-opp-content.alternate {
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']
+  .vertical.timeline-item:nth-of-type(odd)
+  .timeline-iui-content.alternate-reverse {
+    grid-column-start: 3;
+    grid-row-start: 1;
+    align-items: flex-start
+}
+[data-iui-name='Timeline']
+  .vertical.timeline-item:nth-of-type(even)
+  .timeline-iui-content.alternate-reverse {
+    grid-column-start: 1;
+    grid-row-start: 1;
+    align-items: flex-end
+}
+/* for the horizontal direction */
+.horizontal.timeline-item .horizontal.timeline-middle.alternate,
+.horizontal.timeline-item .horizontal.timeline-middle.alternate-reverse {
+    grid-column-start: 1;
+    grid-row-start: 2
+}
+[data-iui-name='Timeline']:has(.horizontal.timeline-item .timeline-iui-opp-content)
+  .horizontal.timeline-item {
+    display: grid;
+    grid-template-rows: 1fr auto 1fr
+}
+[data-iui-name='Timeline']:has(.horizontal.timeline-item .timeline-iui-opp-content)
+  .horizontal.timeline-item
+  .timeline-middle {
+    grid-column-start: 1;
+    grid-row-start: 2
+}
+[data-iui-name='Timeline']:has(.horizontal.timeline-item .timeline-iui-opp-content)
+  .horizontal.timeline-item
+  .timeline-iui-content.start {
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']:has(.horizontal.timeline-item .timeline-iui-opp-content)
+  .horizontal.timeline-item
+  .timeline-iui-opp-content.start {
+    grid-column-start: 1;
+    grid-row-start: 3
+}
+[data-iui-name='Timeline']:has(.horizontal.timeline-item .timeline-iui-opp-content)
+  .horizontal.timeline-item
+  .timeline-iui-content.end {
+    grid-column-start: 1;
+    grid-row-start: 3
+}
+[data-iui-name='Timeline']:has(.horizontal.timeline-item .timeline-iui-opp-content)
+  .horizontal.timeline-item
+  .timeline-iui-opp-content.end {
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(odd)
+  .timeline-iui-content.alternate {
+    grid-column-start: 1;
+    grid-row-start: 1;
+    align-items: flex-end
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(even)
+  .timeline-iui-content.alternate {
+    grid-column-start: 1;
+    grid-row-start: 3
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(odd)
+  .timeline-iui-opp-content.alternate {
+    grid-column-start: 1;
+    grid-row-start: 3
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(even)
+  .timeline-iui-opp-content.alternate {
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(odd)
+  .timeline-iui-content.alternate-reverse {
+    grid-column-start: 1;
+    grid-row-start: 3
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(even)
+  .timeline-iui-content.alternate-reverse {
+    grid-column-start: 1;
+    grid-row-start: 1
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(odd)
+  .timeline-iui-content.alternate {
+    grid-column-start: 1;
+    grid-row-start: 1;
+    align-items: flex-end
+}
+[data-iui-name='Timeline']
+  .horizontal.timeline-item:nth-of-type(even)
+  .timeline-iui-opp-content.alternate-reverse {
+    grid-column-start: 1;
+    grid-row-start: 3;
+    align-items: flex-end
+}
+.hide-last-connector
+  [data-iui-name='TimelineItem']:last-of-type
+  [data-iui-name='TimelineConnector'] {
+    display: none
+}
+[data-iui-name='TimelineItem'] [data-iui-name='TimelineContent'].vertical {
+    padding-bottom: 15px
+}
+[data-iui-name='TimelineItem']:last-of-type [data-iui-name='TimelineContent'].vertical {
+    padding-bottom: 0px
+}
+[data-iui-name='TimelineItem'] [data-iui-name='TimelineContent'].horizontal {
+    padding-right: 15px
+}
+[data-iui-name='TimelineItem']:last-of-type [data-iui-name='TimelineContent'].horizontal {
+    padding-right: 0px
+}
+</style><style type="text/css">.ripple-indicator {
+  animation: ripple-animation 1s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+.circle-1 {
+  animation-delay: 1s;
+}
+
+.circle-2 {
+  animation-delay: 1s;
+}
+
+@keyframes ripple-animation {
+  0% {
+    transform: scale(0.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+</style><style type="text/css">
+.fade-in {
+  animation: fade-in 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
+}
+.fade-out {
+  animation: fade-out 0.4s forwards cubic-bezier(0.06, 0.71, 0.55, 1);
+}
+.top-enter {
+  animation: top-enter 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
+}
+.bottom-enter {
+  animation: bottom-enter 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
+}
+.top-exit {
+  animation: top-exit 0.4s forwards cubic-bezier(0.06, 0.71, 0.55, 1);
+}
+.bottom-exit {
+  animation: bottom-exit 0.4s forwards cubic-bezier(0.06, 0.71, 0.55, 1);
+}
+@keyframes bottom-enter {
+  0% {
+    transform: translate3d(0, 200%, 0) scale(0.6);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes top-enter {
+  0% {
+    transform: translate3d(0, -200%, 0) scale(0.6);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes bottom-exit {
+  0% {
+    transform: translate3d(0, 0, -1px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 150%, -1px) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes top-exit {
+  0% {
+    transform: translate3d(0, 0, -1px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -150%, -1px) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+</style><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-DloBZOpI.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/vendor-clevertap-CtR8F6lU.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-DrpzDpmC.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/vendor-firebase-DJxp2_eh.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/async-web-vitals-BZ60Sc2W.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/TravelGuaranteeConfig-DwG3vOAe.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-CAcWoKmh.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/constant-Cis0PXT4.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/constant-tl3P0sj5.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/pnrStatusEvents.analytics-9pZIZcgo.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/freeCancellation-BqYggIKI.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/helper-6Fju5RJp.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/hotelCrossSellConstants-C3Y4zc2X.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/resetStore-3WlUcGqT.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/train-apis-Bad0nl5H.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-B-yW-D6K.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/login-Beel64El.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-Cntr_oKX.js"><script type="text/javascript" src="https://in1.clevertap-prod.com/a?t=96&amp;type=push&amp;d=N4IgLgngDgpiBcIoCcD2AzAlgGzgGiTS1wVAGMwB9VKMVAVzAXQENsBnGAXwMwBMEIAEoB2ACwBaAKwAOAFoT5IuSAJQA5ggCMBFulIhsmAEaCA7jGMT2fANYSAbgCYAdCJdTVhVHTKpsggAWYGBQ7CBcXEAAA%3D%3D&amp;optOut=false&amp;rn=1&amp;i=1797140230&amp;sn=0&amp;tries=1&amp;origin=https%3A%2F%2Fwww.confirmtkt.com&amp;useIP=false&amp;r=1797140230901" class="ct-jp-cb" rel="nofollow" async=""></script><script src="https://accounts.google.com/gsi/client" async=""></script><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-BUiAr4BM.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-BYMEouUd.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/SeoDesktopHeader-UiL6Ye8x.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/EmailSubScription-pIUjgUqU.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/ImpressionPixel-CAi7UETS.js"><link rel="stylesheet" crossorigin="" href="/rbooking/assets/EmailSubScription-XcI_TUWE.css"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-DmvZymXZ.js"><link rel="stylesheet" crossorigin="" href="/rbooking/assets/index-CGL87GCe.css"><style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:flex;justify-content:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:flex;align-items:center;flex-direction:row;justify-content:space-between;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:flex;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style><link id="googleidentityservice" type="text/css" media="all" href="https://accounts.google.com/gsi/style" rel="stylesheet"><script src="https://www.googletagmanager.com/gtag/js?l=dataLayer&amp;id=G-YCJ5JQDVW6" async=""></script><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/async-gtm-N_HVzkcg.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/index-B71rfcCn.js"><link rel="modulepreload" as="script" crossorigin="" href="/rbooking/assets/TicketError-pZsWwbs_.js"></head>
+  <body><noscript>
+      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MD3NHHT&gtm_auth=&gtm_preview=&gtm_cookies_win=x"
+        height="0" width="0" style="display:none;visibility:hidden" id="tag-manager"></iframe></noscript>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="app"><div class="min-h-dvh w-full bg-tertiary text-center"><header class="sticky top-0 z-10 mx-auto hidden w-full bg-white lg:block"><nav class="mx-auto w-full max-w-[960px] bg-white"><div class="flex items-center justify-between py-15"><div class="flex items-center"><a href="https://www.confirmtkt.com" class="ml-4"><img class="h-8 w-auto" alt="Confirmtkt" data-pin-nopin="true" src="https://www.confirmtkt.com/img/horizontal.png"></a></div><div class="flex items-center space-x-6 text-lg font-medium"><a href="https://www.confirmtkt.com" class="hover:underline">TRAIN SEARCH</a><a href="https://www.confirmtkt.com/pnr-status" class="hover:underline">PNR-STATUS</a><div class="group relative"><button class="flex cursor-pointer items-center">MORE <span class="ml-1">▾</span></button><div class="invisible absolute left-0 top-full z-50 mt-2 w-56 rounded-md bg-white py-2 opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100"><a href="https://www.confirmtkt.com/trains" class="block px-4 py-2 hover:bg-gray-100">Trains Between Stations</a><a href="https://www.confirmtkt.com/train-schedule" class="block px-4 py-2 hover:bg-gray-100">Train Schedule</a><a href="https://www.confirmtkt.com/train-running-status" class="block px-4 py-2 hover:bg-gray-100">Train Running Status</a><a href="https://www.confirmtkt.com/train-LiveStation.php" class="block px-4 py-2 hover:bg-gray-100">Live Station</a><a href="https://www.confirmtkt.com/station" class="block px-4 py-2 hover:bg-gray-100">Station</a></div></div><a href="https://t.confirmtkt.com/GBB6MhbfrrJS" class="flex items-center space-x-2 hover:underline" rel="noopener noreferrer nofollow"><img width="32" height="32" alt="train-image" src="https://www.confirmtkt.com/img/icons/app_icon.png"><span>DOWNLOAD APP</span></a></div></div></nav></header><header class="sticky top-0 z-10 mx-auto w-full bg-white lg:hidden"><nav class="mx-auto w-full bg-white"><div class="flex items-center justify-between px-4 py-15"><div class="flex items-center"><a href="https://www.confirmtkt.com"><img class="h-8 w-auto" alt="Confirmtkt" data-pin-nopin="true" src="https://www.confirmtkt.com/img/horizontal.png"></a></div><a href="https://t.confirmtkt.com/GBB6MhbfrrJS" class="flex items-center space-x-2" rel="noopener noreferrer nofollow"><img width="32" height="32" alt="train-image" src="https://www.confirmtkt.com/img/icons/app_icon.png"></a></div></nav></header><div class="m-auto w-[960px]" style=""><div class="min-h-[calc(100vh-370px)]"><div class="mt-30 rounded-10 bg-white p-20"><div class="flex items-center"><p class="body-lg font-medium">PNR : 4658384611</p><p class="body-md ml-20 cursor-pointer !text-brand font-medium">CHANGE</p></div><svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" class="mt-25"><path d="M30 60c16.569 0 30-13.431 30-30C60 13.431 46.569 0 30 0 13.431 0 0 13.431 0 30c0 16.569 13.431 30 30 30z" fill="var(--icon-background-color)"></path><path d="M46.73 39.375H27.279a.924.924 0 0 1-.638-.252.84.84 0 0 1-.264-.608v-17.03a.84.84 0 0 1 .264-.608.924.924 0 0 1 .638-.252h19.47c.266 0 .528.05.772.148a2.01 2.01 0 0 1 1.082 1.026c.1.228.15.472.148.718v4.025c.001.247-.049.491-.148.718-.099.228-.245.434-.43.607-.186.177-.409.318-.653.412a2.067 2.067 0 0 1-.77.138h-.613a1.7 1.7 0 0 0-1.173.464c-.311.297-.486.7-.486 1.119 0 .42.175.822.486 1.119a1.7 1.7 0 0 0 1.173.464h.595c.263-.011.525.03.77.123.246.092.468.231.654.41.188.178.338.39.44.622.102.234.155.484.155.737v4.008c.004.25-.047.5-.15.73-.102.231-.254.44-.445.611a2.07 2.07 0 0 1-1.424.551zm-18.551-1.72h18.552a.321.321 0 0 0 .18 0v-4.129l-.217-.172H46.1a3.548 3.548 0 0 1-2.448-.967 3.228 3.228 0 0 1-1.014-2.335c0-.876.365-1.716 1.014-2.336.65-.62 1.53-.967 2.448-.967h.594l1.118-.155h-.901v-4.077l-.217-.172H28.18v15.31zm-4.742 1.72H13.341c-.53 0-1.042-.184-1.442-.516a1.882 1.882 0 0 1-.476-.623 1.804 1.804 0 0 1-.173-.753v-4.008c.005-.247.065-.49.177-.713.112-.222.273-.42.472-.577a2.148 2.148 0 0 1 1.442-.534h.65c.238.034.48.018.712-.046.232-.064.446-.175.628-.325.182-.15.329-.336.429-.545a1.538 1.538 0 0 0 0-1.332 1.608 1.608 0 0 0-.429-.545 1.703 1.703 0 0 0-.628-.326 1.755 1.755 0 0 0-.713-.046h-.649a2.093 2.093 0 0 1-1.45-.526 1.906 1.906 0 0 1-.641-1.349v-4.094c.006-.47.194-.92.526-1.266a2.037 2.037 0 0 1 1.277-.609h10.42c.24 0 .469.09.638.252a.84.84 0 0 1 .264.608v17.03a.842.842 0 0 1-.27.597.924.924 0 0 1-.631.246h-.037zm-10.096-6.072c-.086 0-.17.03-.234.086v4.094c.108.155.198.172.288.172h9.195v-15.31h-9.357s-.18.103-.18.172v4.025s.126.155.288.155h.65a3.64 3.64 0 0 1 1.436.148c.462.144.888.38 1.25.691.36.311.65.691.847 1.116a3.192 3.192 0 0 1 0 2.696 3.331 3.331 0 0 1-.848 1.116 3.523 3.523 0 0 1-1.25.691 3.638 3.638 0 0 1-1.436.148h-.649z" fill="var(--icon-primary-color)"></path><rect x="32.083" y="26.875" width="8.333" height="2.083" rx="1.042" fill="var(--icon-secondary-color)"></rect><rect x="32.083" y="31.041" width="8.333" height="2.083" rx="1.042" fill="var(--icon-secondary-color)"></rect></svg><p class="body-lg mt-15 text-critical font-medium">Flushed PNR /PNR not yet generated</p><button class="inline-flex justify-center items-center bg-brand-solid text-brand-solid hover:bg-brand-solid-over gap-5px rounded-10 min-h-50px button-lg icon-md px-20 mt-15">Go Back</button></div></div></div><footer class="mt-5 bg-selection-subtle px-20 py-30" style=""><div class="_content_1eohx_2 mx-auto flex justify-between gap-40 border-b border-tertiary pb-30 max-lg:flex-wrap max-lg:justify-start max-lg:gap-y-30"><div class="_about_1eohx_6 max-lg:basis-full"><a class="mb-15 block h-30" href="https://www.confirmtkt.com"><img alt="confirmtkt" decoding="async" height="30" loading="lazy" width="118" srcset="https://cdn.confirmtkt.com/img/logo/ct-logo-with-name@1x.webp 1x, https://cdn.confirmtkt.com/img/logo/ct-logo-with-name@2x.webp 2x, https://cdn.confirmtkt.com/img/logo/ct-logo-with-name@3x.webp 3x" src="https://cdn.confirmtkt.com/img/logo/ct-logo-with-name@1x.webp"></a><p class="body-sm _description_1eohx_10 text-left text-secondary">Confirmtkt.com is official partner of IRCTC to book IRCTC train tickets and Railway train enquiry</p></div><div><h4 class="body-md mb-10 whitespace-nowrap text-left text-base text-primary font-normal">Book</h4><ul class="list-none"><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com" class="body-sm block w-fit text-sm text-secondary hover:underline">IRCTC Tickets</a></li><li class="mb-1 w-full text-left"><a href="https://www.ixigo.com/flights?utm_source=confirmtkt&amp;utm_medium=desktop" class="body-sm block w-fit text-sm text-secondary hover:underline">Flights</a></li><li class="mb-1 w-full text-left"><a href="https://www.ixigo.com/hotels?utm_source=confirmtkt&amp;utm_medium=desktop" class="body-sm block w-fit text-sm text-secondary hover:underline">Hotels</a></li><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/order-food-on-train" class="body-sm block w-fit text-sm text-secondary hover:underline">Order Food on Train</a></li></ul></div><div><h4 class="body-md mb-10 whitespace-nowrap text-left text-base text-primary font-normal">Features</h4><ul class="list-none"><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/pnr-status" class="body-sm block w-fit text-sm text-secondary hover:underline">PNR Status</a></li><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/train-running-status" class="body-sm block w-fit text-sm text-secondary hover:underline">Train Running Status</a></li><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/train-schedule" class="body-sm block w-fit text-sm text-secondary hover:underline">Train Schedule</a></li><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/irctc-aadhaar-link" class="body-sm block w-fit text-sm text-secondary hover:underline">IRCTC Aadhaar Link</a></li></ul></div><div><h4 class="body-md mb-10 whitespace-nowrap text-left text-base text-primary font-normal">About ConfirmTkt</h4><ul class="list-none"><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/contact.htm" class="body-sm block w-fit text-sm text-secondary hover:underline">Contact Us</a></li><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/MediaKit.zip" class="body-sm block w-fit text-sm text-secondary hover:underline">Media Kit</a></li><li class="mb-1 w-full text-left"><a href="https://docs.google.com/forms/d/1rAepQbj02vTSI0JB9vC1GVrkQcboIUmKBrfT78dqVXo/viewform?ts=57d7aac1" class="body-sm block w-fit text-sm text-secondary hover:underline">Alliances</a></li></ul></div><div><h4 class="body-md mb-10 whitespace-nowrap text-left text-base text-primary font-normal">Partners</h4><ul class="list-none"><li class="mb-1 w-full text-left"><a href="https://www.ixigo.com" class="body-sm block w-fit text-sm text-secondary hover:underline">ixigo</a></li><li class="mb-1 w-full text-left"><a href="https://www.abhibus.com" class="body-sm block w-fit text-sm text-secondary hover:underline">abhibus</a></li></ul></div><div><h4 class="body-md mb-10 whitespace-nowrap text-left text-base text-primary font-normal">Legal</h4><ul class="list-none"><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/privacypolicy.htm" class="body-sm block w-fit text-sm text-secondary hover:underline">Privacy Policy</a></li><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/termscondition.html" class="body-sm block w-fit text-sm text-secondary hover:underline">Terms &amp; Conditions</a></li><li class="mb-1 w-full text-left"><a href="https://www.confirmtkt.com/alternate-travel-plan" class="body-sm block w-fit text-sm text-secondary hover:underline">Alternate Travel Plan</a></li></ul></div><div><h4 class="body-md mb-10 whitespace-nowrap text-left text-base text-primary font-normal">Apps</h4><ul class="list-none"><li class="mb-1 w-full text-left"><a href="https://play.google.com/store/apps/details?id=com.confirmtkt.lite&amp;hl=en_IN" class="body-sm block w-fit text-sm text-secondary hover:underline">Confirmtkt</a></li><li class="mb-1 w-full text-left"><a href="https://play.google.com/store/apps/details?id=com.ixigo.train.ixitrain&amp;hl=en_IN" class="body-sm block w-fit text-sm text-secondary hover:underline">ixigo</a></li><li class="mb-1 w-full text-left"><a href="https://play.google.com/store/apps/details?id=com.app.abhibus&amp;hl=en_IN" class="body-sm block w-fit text-sm text-secondary hover:underline">abhibus</a></li></ul></div><div class="shrink-0"><h4 class="body-md mb-10 whitespace-nowrap text-left text-base text-primary font-normal">Follow us</h4><div class="flex justify-start gap-15"><a class="shrink-0" href="https://www.instagram.com/confirmtkt" rel="noopener noreferrer" target="_blank"><img alt="Instagram" class="h-30 w-30" decoding="async" height="30" loading="lazy" width="30" src="https://cdn.confirmtkt.com/img/icons/Instagram.svg"></a><a class="shrink-0" href="https://www.facebook.com/confirmtkt" rel="noopener noreferrer" target="_blank"><img alt="Facebook" class="h-30 w-30" decoding="async" height="30" loading="lazy" width="30" src="https://cdn.confirmtkt.com/img/icons/facebook.svg"></a><a class="shrink-0" href="https://twitter.com/ConfirmTKT" rel="noopener noreferrer" target="_blank"><img alt="Twitter" class="h-30 w-30" decoding="async" height="30" loading="lazy" width="30" src="https://cdn.confirmtkt.com/img/icons/twitter.svg"></a></div></div></div><p class="body-sm mt-30 text-center text-base font-normal text-secondary"><span class="body-sm font-normal">©</span>&nbsp;Copyright @ Le Travenues Technology Ltd. All Rights Reserved.</p></footer></div></div>
+    <script>
+      try {
+        // different loader for pwa app environment
+        const isAppEnvironment =
+          window.webkit?.messageHandlers || window.HTMLOUT;
+
+        if (isAppEnvironment) {
+          const splashScreen = document.getElementById('splash-screen');
+          splashScreen.style.background = '#fff';
+          splashScreen.style.paddingTop = '0px';
+          splashScreen.style.justifyContent = 'center';
+          splashScreen.innerHTML = `
+              <div style="
+                  position: relative;
+                  display: flex;
+                  justify-content: center;
+                  color: #fff;
+                  height: 100vh;
+                  align-items: center;">
+                <div>
+                  <svg
+                    class="-rotate-90"
+                    data-testid="circularProgress"
+                    style="width: 40px; height: 40px">
+                    <circle
+                      cx="20"
+                      cy="20"
+                      fill="transparent"
+                      r="17"
+                      stroke="rgb(200 202 208 / 1)"
+                      class=""
+                      stroke-width="3"
+                      data-testid="track"
+                    ></circle>
+                    <circle
+                      class="loader-new"
+                      cx="20"
+                      cy="20"
+                      fill="transparent"
+                      r="17"
+                      stroke-width="3"
+                      stroke-dasharray="106.81415022205297"
+                      stroke-dashoffset="80.111"
+                      stroke-linecap="round"
+                      data-testid="progress"
+                    ></circle>
+                  </svg>
+                  <div style="color: #000; font-size: 18px; margin-top: 10px">
+                    Please Wait...
+                  </div>
+                </div>
+              </div>`;
+        }
+      } catch (error) {
+        console.log('Error in splash screen detection:', error);
+      }
+    </script>
+    <script>
+      window.addEventListener('vite:preloadError', (event) => {
+        window.location.reload();
+      });
+    </script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;574182b956a04579b76ef6ed02bee47d&quot;,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+
+</body></html>
