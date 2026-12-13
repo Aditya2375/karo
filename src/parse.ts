@@ -88,6 +88,19 @@ export function planFromRules(raw: string): Plan {
   const text = stripPoliteness(normalize(raw));
   const numbers = digitsOf(text);
 
+  // "search for X", "type X in the search box", "X dhoondo": a search, run by
+  // the engine with its own selector list. No model, so no invented selectors.
+  const searchMatch =
+    text.match(/^search\s+(?:for\s+)?(.+)$/i) ??
+    text.match(/^google\s+(.+)$/i) ??
+    text.match(/^type\s+(.+?)\s+in\s+the\s+search\s+(?:box|field|bar)$/i) ??
+    text.match(/^(.+?)\s+search\s+(?:karo|kar do|kardo)$/i) ??
+    text.match(/^(.+?)\s+(?:dhoondo|dhundo|khojo)$/i);
+  if (searchMatch) {
+    const query = cleanTarget(searchMatch[1]);
+    if (query) return { intent: "search", query, say: `Searching for ${query}.`, source: "rules" };
+  }
+
   // "open X", "go to X", "X khol do", "take me to X": a destination, not a search.
   const openMatch =
     text.match(/^(?:open|goto|go to|launch|visit|navigate to|take me to|bring up)\s+(.+)$/i) ??

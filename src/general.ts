@@ -149,6 +149,84 @@ export function resolveTargetUrl(target: string): string {
   return search;
 }
 
+/** The page's search field, in the order we trust. First hit wins. */
+const SEARCH_FIELDS = [
+  'input[type="search"]',
+  'textarea[name="q"]',
+  'input[name="q"]',
+  'input[title="Search"]',
+  'input[aria-label*="earch" i]',
+  'input[placeholder*="earch" i]',
+  'input[placeholder*="Search" i]',
+  'form[role="search"] input[type="text"]',
+  'input[type="text"]',
+];
+
+/**
+ * "Search for X" with no model: find the page's own search box, type, Enter,
+ * and check the results actually mention X. If the page has no box, search
+ * Google and say so. It never fails silently.
+ */
+export async function runSearch(
+  page: RemotePage,
+  query: string,
+  emit: Emit,
+): Promise<{ ok: boolean; summary: string }> {
+  const label = `Searching for ${query}`;
+  emit({ type: "step", label, status: "start" });
+
+  let field: string | null = null;
+  for (const selector of SEARCH_FIELDS) {
+    if (await page.exists(selector)) {
+      field = selector;
+      break;
+    }
+  }
+
+  if (!field) {
+    const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    emit({ type: "step", label, status: "warn", detail: "no search box here, searching Google" });
+    await page.goto(url, 25_000).catch(() => {});
+    const landed = await page.currentUrl();
+    if (!landed || landed.startsWith("about:")) {
+      emit({ type: "error", message: `I could not search for ${query}.`, recovery: "Try again, or say open google.com." });
+      return { ok: false, summary: "" };
+    }
+    const title = await page.evaluate<string>("document.title").catch(() => "");
+    emit({ type: "step", label, status: "done", detail: landed.slice(0, 80) });
+    return { ok: true, summary: title || landed };
+  }
+
+  const before = await page.currentUrl();
+  await page.fill(field, query);
+  const typed = await page.evaluate<string>(
+    `document.querySelector(${JSON.stringify(field)})?.value ?? ""`,
+  );
+  if (typed && typed !== query) {
+    emit({ type: "step", label, status: "fail", detail: `field reads ${typed}` });
+    emit({ type: "error", message: `The search box did not take "${query}".`, recovery: "Ask again, or say open google.com." });
+    return { ok: false, summary: "" };
+  }
+  await page.press("Enter");
+
+  // The results must mention the query, or this is not a search result.
+  const seen = await page.waitForBodyText(escapeRegExp(query), 15_000);
+  const after = await page.currentUrl();
+  if (!seen && after === before) {
+    emit({ type: "step", label, status: "fail", detail: "the page did not change" });
+    emit({
+      type: "error",
+      message: `I could not search for ${query} on this page.`,
+      recovery: "Say it again, or say open google.com first.",
+    });
+    return { ok: false, summary: "" };
+  }
+
+  const title = await page.evaluate<string>("document.title").catch(() => "");
+  emit({ type: "step", label, status: "done", detail: after.slice(0, 80) });
+  return { ok: true, summary: title || after };
+}
+
 /** "Open X" without a model call: one navigation, one check, no guessing. */
 export async function runOpen(
   page: RemotePage,

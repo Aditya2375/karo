@@ -52,3 +52,11 @@ test("a spoken correction carries a new number", () => {
   assert.equal(extractPnr("haan sahi hai"), null);
   assert.equal(extractPnr("do hai, aakhri digit"), null);
 });
+
+test("a search instruction is a search, not a task", () => {
+  assert.equal(planFromRules("search for bread").intent, "search");
+  assert.equal(planFromRules("search for bread").query, "bread");
+  assert.equal(planFromRules("type climate change in the search box").query, "climate change");
+  assert.equal(planFromRules("bread dhoondo").query, "bread");
+  assert.equal(planFromRules("open wikipedia").intent, "open");
+});

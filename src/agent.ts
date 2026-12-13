@@ -11,7 +11,7 @@ import { runBill, type BillProfile } from "./adapters/bill.js";
 import type { Emit, Event, Plan } from "./types.js";
 import { extractPnr } from "./parse.js";
 import { maybeRunGeneric } from "./generic/index.js";
-import { runGeneral, runOpen } from "./general.js";
+import { runGeneral, runOpen, runSearch } from "./general.js";
 import { llmEnabled } from "./llm.js";
 
 export interface AgentConfig {
@@ -87,6 +87,16 @@ export class Agent {
       }
       emit({ type: "plan", plan });
       emit({ type: "speak", text: plan.say });
+
+      if (plan.intent === "search") {
+        if (!plan.query) {
+          emit({ type: "error", message: "I did not catch what to search for.", recovery: "Say \"search for bread\"." });
+          return;
+        }
+        const out = await runSearch(await this.driver(), plan.query, emit);
+        if (out.ok || out.summary) emit({ type: "result", ok: out.ok, summary: out.summary });
+        return;
+      }
 
       if (plan.intent === "open") {
         if (!plan.target) {
