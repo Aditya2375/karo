@@ -14,8 +14,15 @@ export type Send = (frame: unknown) => void;
 /** The steps each built-in task runs, in order, matching what the adapters emit. */
 const STEP_LABELS: Record<string, string[]> = {
   pnr: ["PNR padh raha hoon", "Indian Railways PNR page khol raha hoon", "PNR likh raha hoon", "Status check kar raha hoon", "Jawab mil gaya"],
-  train: ["Train ka live status", "Train ka live status", "Jawab mil gaya"],
-  bill: ["BESCOM ka bill page khol raha hoon", "Account daal raha hoon", "Bill mil gaya", "Amount daal raha hoon", "Confirm", "Payment"],
+  train: ["Train ka live status"],
+  bill: [
+    "BESCOM ka bill page khol raha hoon",
+    "Account daal raha hoon",
+    "Bill mil gaya",
+    "Amount daal raha hoon",
+    "Aapne haan kaha, payment bhej raha hoon",
+    "Payment ho gaya",
+  ],
 };
 
 export class Protocol {
@@ -94,9 +101,9 @@ export class Protocol {
             title: event.summary,
             amount: money ? { value: event.amount, currency: "INR" } : undefined,
             facts: [
-              { label: "Where", value: event.account ? `Account ${event.account}` : "This browser window" },
-              { label: "Amount", value: money ? `₹${event.amount}` : "no money" },
-              { label: "After this", value: money ? "Money leaves. It cannot be undone." : "The agent continues with your answer." },
+              { label: "Kahan", value: "Isi tab mein" },
+              { label: "Paise", value: money ? `₹${event.amount}` : "Paise nahi lagenge" },
+              { label: "Phir", value: "Phir main aage badh jaunga" },
             ],
             confirmLabel: money ? "Haan, pay karo" : "Haan, sahi hai",
             cancelLabel: "Nahi, ruko",

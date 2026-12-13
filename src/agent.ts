@@ -114,7 +114,7 @@ export class Agent {
         for (let attempt = 0; attempt < 3 && !confirmed; attempt += 1) {
           const spoken = pnr.split("").join(" ");
           const summary = `PNR ${spoken}. Sahi hai?`;
-          emit({ type: "step", label: `PNR padh raha hoon: ${spoken}`, status: "done" });
+          emit({ type: "step", label: "PNR padh raha hoon", status: "done", detail: spoken });
           emit({ type: "speak", text: `${pnr.split("").join(", ")}. Sahi hai?` });
           emit({ type: "confirm_request", summary, kind: "pnr" } as Event);
           const decision = await this.gate.ask(summary);
@@ -125,7 +125,7 @@ export class Agent {
           if (this.correction) {
             const fixed = this.correction;
             this.correction = null;
-            emit({ type: "step", label: `Theek kiya: ${fixed.split("").join(" ")}`, status: "done" });
+            emit({ type: "step", label: "Theek kiya", status: "done", detail: fixed.split("").join(" ") });
             emit({ type: "speak", text: `Theek hai, ${fixed.split("").join(", ")}.` });
             pnr = fixed;
             continue;

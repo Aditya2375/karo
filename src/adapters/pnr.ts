@@ -48,10 +48,10 @@ export async function runPnr(page: RemotePage, pnr: string, emit: Emit): Promise
   await page.wait(1200);
   emit({ type: "step", label: "Indian Railways PNR page khol raha hoon", status: "done", detail: await page.currentUrl() });
 
-  emit({ type: "step", label: `PNR ${pnr} likh raha hoon`, status: "start" });
+  emit({ type: "step", label: "PNR likh raha hoon", status: "start", detail: pnr });
   const input = await firstMatch(page, INPUT_LADDER);
   if (!input) {
-    emit({ type: "step", label: `PNR ${pnr} likh raha hoon`, status: "fail", detail: "input not found" });
+    emit({ type: "step", label: "PNR likh raha hoon", status: "fail", detail: "input not found" });
     emit({
       type: "error",
       message: "Site ka PNR box nahi mila. Site badal gayi lagti hai.",
@@ -60,7 +60,7 @@ export async function runPnr(page: RemotePage, pnr: string, emit: Emit): Promise
     return { ok: false, summary: "" };
   }
   await page.fill(input, pnr);
-  emit({ type: "step", label: `PNR ${pnr} likh raha hoon`, status: "done" });
+  emit({ type: "step", label: "PNR likh raha hoon", status: "done", detail: pnr });
 
   emit({ type: "step", label: "Status check kar raha hoon", status: "start" });
   const button = await firstMatch(page, BUTTON_LADDER);

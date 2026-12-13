@@ -20,7 +20,7 @@ export async function runBill(
   await page.goto(`${baseUrl}/mock/bill.html`, 20_000);
   emit({ type: "step", label: `${profile.provider} ka bill page khol raha hoon`, status: "done", detail: await page.currentUrl() });
 
-  emit({ type: "step", label: `Account ${profile.account} daal raha hoon`, status: "start" });
+  emit({ type: "step", label: "Account daal raha hoon", status: "start", detail: profile.account });
   if (!(await page.exists("#account"))) {
     emit({ type: "step", label: "Account daal raha hoon", status: "fail", detail: "form not found" });
     emit({ type: "error", message: "Bill page ka form nahi mila.", recovery: "Page reload karke dobara bolen." });
@@ -29,7 +29,7 @@ export async function runBill(
   await page.fill("#account", profile.account);
   await page.click("#fetch");
   await page.waitForSelector("#bill-details:not([hidden])", 10_000);
-  emit({ type: "step", label: `Account ${profile.account} daal raha hoon`, status: "done" });
+  emit({ type: "step", label: "Account daal raha hoon", status: "done", detail: profile.account });
 
   const dueText = await page.text("#due");
   const due = Number(dueText.replace(/[^\d.]/g, "")) || profile.due;
@@ -51,10 +51,10 @@ export async function runBill(
     return { ok: false, summary: "" };
   }
 
-  emit({ type: "step", label: `₹${target} amount daal raha hoon`, status: "start" });
+  emit({ type: "step", label: "Amount daal raha hoon", status: "start", detail: `₹${target}` });
   await page.fill("#amount", String(target));
   await page.wait(400);
-  emit({ type: "step", label: `₹${target} amount daal raha hoon`, status: "done" });
+  emit({ type: "step", label: "Amount daal raha hoon", status: "done", detail: `₹${target}` });
 
   const summary = `${profile.provider} bill, account ${profile.account}, ₹${target}. Yeh payment wapas nahi hoga.`;
   emit({ type: "speak", text: `${profile.provider} bill ${target} rupaye ka hai. Payment karne se pehle aapka confirmation chahiye.` });
